@@ -1,35 +1,56 @@
-import { useState } from 'react';
+import { useState } from 'react'
+import { Form, Input, Select, Button, Alert, Space, Card } from 'antd'
 
 export function DatabaseSetup({ onConfigured }: { onConfigured: () => void }) {
-  const [config, setConfig] = useState({
+  const [config, setConfig] = useState<any>({
+    dbType: 'mysql', // Default to mysql
     host: 'localhost',
     port: 3306,
     username: 'root',
     password: '',
-    database: 'timeclock_db'
+    database: 'timeclock_db',
+    sqlitePath: window.api.app.getPath('userData') + '/timeclock.sqlite' // Default SQLite path
   })
   const [status, setStatus] = useState<{ type: 'error' | 'success'; message: string } | null>(null)
   const [loading, setLoading] = useState(false)
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const displayMessage = (type: 'success' | 'error', content: string) => {
+    setStatus({ type, message: content })
+    setTimeout(() => setStatus(null), 5000) // Clear message after 5 seconds
+  }
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setConfig({ ...config, [e.target.name]: e.target.value })
+  }
+
+  const handleFileSelect = async () => {
+    const { canceled, filePaths } = await window.api.showOpenDialog({
+      properties: ['openDirectory', 'createDirectory'],
+      filters: [
+        { name: 'SQLite Database Directory', extensions: ['*'] },
+      ]
+    })
+    if (!canceled && filePaths.length > 0) {
+      setConfig({ ...config, sqlitePath: filePaths[0] + '/timeclock.sqlite' })
+    }
   }
 
   const handleTest = async () => {
     setLoading(true)
     setStatus(null)
     try {
-      const result = await window.api.db.testConnection({
-        ...config,
-        port: Number(config.port)
-      })
+      const dbConfig = config.dbType === 'sqlite'
+        ? { type: 'sqlite', database: config.sqlitePath }
+        : { ...config, port: Number(config.port), type: 'mysql' }
+
+      const result = await window.api.db.testConnection(dbConfig)
       if (result.success) {
-        setStatus({ type: 'success', message: 'Connection successful!' })
+        displayMessage('success', 'Connection successful!')
       } else {
-        setStatus({ type: 'error', message: result.message || 'Connection failed' })
+        displayMessage('error', result.message || 'Connection failed')
       }
     } catch (err: any) {
-      setStatus({ type: 'error', message: err.message })
+      displayMessage('error', err.message)
     } finally {
       setLoading(false)
     }
@@ -39,56 +60,91 @@ export function DatabaseSetup({ onConfigured }: { onConfigured: () => void }) {
     setLoading(true)
     setStatus(null)
     try {
-      const result = await window.api.db.saveAndConnect({
-        ...config,
-        port: Number(config.port)
-      })
+      const dbConfig = config.dbType === 'sqlite'
+        ? { type: 'sqlite', database: config.sqlitePath }
+        : { ...config, port: Number(config.port), type: 'mysql' }
+
+      const result = await window.api.db.saveAndConnect(dbConfig)
       if (result.success) {
         onConfigured()
       } else {
-        setStatus({ type: 'error', message: result.message || 'Failed to save config' })
+        displayMessage('error', result.message || 'Failed to save config')
       }
     } catch (err: any) {
-      setStatus({ type: 'error', message: err.message })
+      displayMessage('error', err.message)
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="container">
-      <h1>Database Setup</h1>
-      <div className="form-group">
-        <label>Host</label>
-        <input name="host" value={config.host} onChange={handleChange} placeholder="localhost" />
-      </div>
-      <div className="form-group">
-        <label>Port</label>
-        <input name="port" type="number" value={config.port} onChange={handleChange} placeholder="3306" />
-      </div>
-      <div className="form-group">
-        <label>Username</label>
-        <input name="username" value={config.username} onChange={handleChange} placeholder="root" />
-      </div>
-      <div className="form-group">
-        <label>Password</label>
-        <input name="password" type="password" value={config.password} onChange={handleChange} placeholder="Password" />
-      </div>
-      <div className="form-group">
-        <label>Database Name</label>
-        <input name="database" value={config.database} onChange={handleChange} placeholder="timeclock_db" />
-      </div>
+    <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
+      <Card title="Database Setup" style={{ maxWidth: '500px', width: '100%' }}>
+        {status && (
+          <Alert
+            message={status.message}
+            type={status.type}
+            showIcon
+            closable
+            onClose={() => setStatus(null)}
+            style={{ marginBottom: '20px' }}
+          />
+        )}
+        <Form
+          layout="vertical"
+          onFinish={handleSave}
+          initialValues={config}
+        >
+          <Form.Item label="Database Type" name="dbType">
+            <Select onChange={(value) => setConfig({ ...config, dbType: value })}>
+              <Select.Option value="mysql">MySQL</Select.Option>
+              <Select.Option value="sqlite">SQLite</Select.Option>
+            </Select>
+          </Form.Item>
 
-      {status && <div className={`message ${status.type}`}>{status.message}</div>}
+          {config.dbType === 'mysql' && (
+            <>
+              <Form.Item label="Host" name="host">
+                <Input placeholder="localhost" onChange={handleChange} />
+              </Form.Item>
+              <Form.Item label="Port" name="port">
+                <Input type="number" placeholder="3306" onChange={handleChange} />
+              </Form.Item>
+              <Form.Item label="Username" name="username">
+                <Input placeholder="root" onChange={handleChange} />
+              </Form.Item>
+              <Form.Item label="Password" name="password">
+                <Input.Password placeholder="Password" onChange={handleChange} />
+              </Form.Item>
+              <Form.Item label="Database Name" name="database">
+                <Input placeholder="timeclock_db" onChange={handleChange} />
+              </Form.Item>
+            </>
+          )}
 
-      <div className="actions">
-        <button className="secondary" onClick={handleTest} disabled={loading}>
-          Test Connection
-        </button>
-        <button className="primary" onClick={handleSave} disabled={loading}>
-          Save & Continue
-        </button>
-      </div>
+          {config.dbType === 'sqlite' && (
+            <Form.Item label="SQLite Database Path" name="sqlitePath">
+              <Space>
+                <Input value={config.sqlitePath} readOnly />
+                <Button onClick={handleFileSelect}>
+                  Browse
+                </Button>
+              </Space>
+            </Form.Item>
+          )}
+
+          <Form.Item>
+            <Space>
+              <Button type="default" onClick={handleTest} loading={loading}>
+                Test Connection
+              </Button>
+              <Button type="primary" htmlType="submit" loading={loading}>
+                Save & Continue
+              </Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </Card>
     </div>
   )
 }

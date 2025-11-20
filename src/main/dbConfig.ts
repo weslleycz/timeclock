@@ -28,9 +28,12 @@ export class DbConfigManager {
   saveConfig(config: Partial<DataSourceOptions>): void {
     try {
       // Ensure we only save what we need and force type to mysql
-      const cleanConfig = {
+      const cleanConfig: Partial<DataSourceOptions> = {
         ...config,
-        type: 'mysql',
+        // Conditionally set the database type and path
+        ...(config.type === 'sqlite'
+          ? { type: 'sqlite', database: config.database || join(app.getPath('userData'), 'timeclock.sqlite') }
+          : { type: 'mysql' }), // Default to mysql if not sqlite
         synchronize: true, // For dev/prototype
         logging: false,
         entities: [], // Entities will be loaded by the main DataSource setup

@@ -1,4 +1,6 @@
 import { DataSource, DataSourceOptions } from 'typeorm'
+import { Employee } from './entities/Employee'
+import { Punch } from './entities/Punch'
 
 let appDataSource: DataSource | null = null
 
@@ -10,8 +12,8 @@ export const initializeDataSource = async (config: DataSourceOptions): Promise<D
   const finalConfig = {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ...(config as any),
-    type: 'mysql' as const,
-    entities: [], // Add entities here when created
+    type: config.type, // Use the type from config
+    entities: [Employee, Punch], // Add entities here when created
     synchronize: true,
     logging: false
   }

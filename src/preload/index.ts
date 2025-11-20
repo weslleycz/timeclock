@@ -4,9 +4,31 @@ import { contextBridge, ipcRenderer } from 'electron'
 // Custom APIs for renderer
 const api = {
   db: {
-    checkConfigured: () => ipcRenderer.invoke('db:check-configured'),
-    testConnection: (config: any) => ipcRenderer.invoke('db:test-connection', config),
-    saveAndConnect: (config: any) => ipcRenderer.invoke('db:save-and-connect', config)
+    checkConfigured: () => ipcRenderer.invoke('db-check-configured'),
+    testConnection: (config: DataSourceOptions) => ipcRenderer.invoke('db-test-connection', config),
+    saveAndConnect: (config: DataSourceOptions) => ipcRenderer.invoke('db-save-and-connect', config),
+    addEmployee: (employee: { name: string }) => ipcRenderer.invoke('db-add-employee', employee),
+    getAllEmployees: () => ipcRenderer.invoke('db-get-all-employees'),
+    updateEmployee: (id: number, name: string) =>
+      ipcRenderer.invoke('db-update-employee', id, name),
+    deleteEmployee: (id: number) =>
+      ipcRenderer.invoke('db-delete-employee', id),
+  },
+  saveImage: (imageData: string) => ipcRenderer.invoke('save-image', imageData),
+  findEmployeeByEmployeeId: (employeeId: string) => ipcRenderer.invoke('find-employee-by-id', employeeId),
+  savePunch: (employeeId: string, type: 'IN' | 'OUT', photoBuffer: Buffer) =>
+    ipcRenderer.invoke('save-punch', employeeId, type, photoBuffer),
+  getEmployeePunchesByDateRange: (employeeId: string, startDate: string, endDate: string) =>
+    ipcRenderer.invoke('get-employee-punches-by-date-range', employeeId, startDate, endDate),
+  exportPunchesToPdf: (reportTitle: string, punches: Punch[]) =>
+    ipcRenderer.invoke('export-punches-to-pdf', reportTitle, punches),
+  updateEmployee: (id: number, name: string) =>
+    ipcRenderer.invoke('db-update-employee', id, name),
+  deleteEmployee: (id: number) =>
+    ipcRenderer.invoke('db-delete-employee', id),
+  showOpenDialog: (options: Electron.OpenDialogOptions) => ipcRenderer.invoke('show-open-dialog', options),
+  app: {
+    getPath: (name: string) => ipcRenderer.sendSync('get-app-path', name)
   }
 }
 
