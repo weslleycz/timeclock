@@ -1,34 +1,30 @@
-import Versions from './components/Versions'
-import electronLogo from './assets/electron.svg'
+import { useEffect, useState } from 'react'
+import { DatabaseSetup } from './components/DatabaseSetup'
 
-function App(): React.JSX.Element {
-  const ipcHandle = (): void => window.electron.ipcRenderer.send('ping')
+function App(): JSX.Element {
+  const [isConfigured, setIsConfigured] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    const checkConfig = async () => {
+      const configured = await window.api.db.checkConfigured()
+      setIsConfigured(configured)
+    }
+    checkConfig()
+  }, [])
+
+  if (isConfigured === null) {
+    return <div className="container">Loading...</div>
+  }
+
+  if (!isConfigured) {
+    return <DatabaseSetup onConfigured={() => setIsConfigured(true)} />
+  }
 
   return (
-    <>
-      <img alt="logo" className="logo" src={electronLogo} />
-      <div className="creator">Powered by electron-vite</div>
-      <div className="text">
-        Build an Electron app with <span className="react">React</span>
-        &nbsp;and <span className="ts">TypeScript</span>
-      </div>
-      <p className="tip">
-        Please try pressing <code>F12</code> to open the devTool
-      </p>
-      <div className="actions">
-        <div className="action">
-          <a href="https://electron-vite.org/" target="_blank" rel="noreferrer">
-            Documentation
-          </a>
-        </div>
-        <div className="action">
-          <a target="_blank" rel="noreferrer" onClick={ipcHandle}>
-            Send IPC
-          </a>
-        </div>
-      </div>
-      <Versions></Versions>
-    </>
+    <div className="container">
+      <h1>Time Clock App</h1>
+      <p>Database connected successfully!</p>
+    </div>
   )
 }
 

@@ -1,8 +1,14 @@
-import { contextBridge } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
+import { contextBridge, ipcRenderer } from 'electron'
 
 // Custom APIs for renderer
-const api = {}
+const api = {
+  db: {
+    checkConfigured: () => ipcRenderer.invoke('db:check-configured'),
+    testConnection: (config: any) => ipcRenderer.invoke('db:test-connection', config),
+    saveAndConnect: (config: any) => ipcRenderer.invoke('db:save-and-connect', config)
+  }
+}
 
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise

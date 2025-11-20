@@ -1,8 +1,12 @@
-import { ElectronAPI } from '@electron-toolkit/preload'
-
 declare global {
   interface Window {
     electron: ElectronAPI
-    api: unknown
+    api: {
+      db: {
+        checkConfigured: () => Promise<boolean>
+        testConnection: (config: any) => Promise<{ success: boolean; message?: string }>
+        saveAndConnect: (config: any) => Promise<{ success: boolean; message?: string }>
+      }
+    }
   }
 }

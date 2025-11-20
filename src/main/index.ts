@@ -1,7 +1,10 @@
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
+import { electronApp, is, optimizer } from '@electron-toolkit/utils'
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { join } from 'path'
-import { electronApp, optimizer, is } from '@electron-toolkit/utils'
+import 'reflect-metadata'
 import icon from '../../resources/icon.png?asset'
+import { initializeDataSource } from './database'
+import { DbConfigManager } from './dbConfig'
 
 function createWindow(): void {
   // Create the browser window.
@@ -39,6 +42,40 @@ function createWindow(): void {
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(() => {
+  const dbConfigManager = new DbConfigManager()
+
+  // IPC Handlers
+  ipcMain.handle('db:check-configured', () => {
+    return dbConfigManager.hasConfig()
+  })
+
+  ipcMain.handle('db:test-connection', async (_, config) => {
+    try {
+      await initializeDataSource(config)
+      return { success: true }
+    } catch (error: any) {
+      return { success: false, message: error.message }
+    }
+  })
+
+  ipcMain.handle('db:save-and-connect', async (_, config) => {
+    try {
+      await initializeDataSource(config)
+      dbConfigManager.saveConfig(config)
+      return { success: true }
+    } catch (error: any) {
+      return { success: false, message: error.message }
+    }
+  })
+
+  // Try to connect if config exists
+  const config = dbConfigManager.getConfig()
+  if (config) {
+    initializeDataSource(config)
+      .then(() => console.log('Data Source has been initialized!'))
+      .catch((err) => console.error('Error during Data Source initialization:', err))
+  }
+
   // Set app user model id for windows
   electronApp.setAppUserModelId('com.electron')
 
