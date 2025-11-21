@@ -125,7 +125,7 @@ const TimeClock: React.FC<TimeClockProps> = ({ onPunchRecorded }) => {
             <p>Última foto capturada:</p>
             <img
               src={capturedImagePath}
-              alt="Captured"
+              alt="Capturado"
               style={{ maxWidth: '100%', marginTop: '10px' }}
             />
             <Button danger onClick={() => setCapturedImagePath(null)} style={{ marginTop: '16px' }}>

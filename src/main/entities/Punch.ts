@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn } from 'typeorm'
+import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm'
 import { Employee } from './Employee'
 
 export enum PunchType {
@@ -15,14 +15,18 @@ export class Punch {
   employee: Employee
 
   @Column({
-    type: 'varchar', // Alterado de 'enum' para 'varchar'
-    length: 20 // Adicionado um tamanho para a string
+    type: 'varchar',
+    length: 20
   })
   type: PunchType
 
   @CreateDateColumn()
   timestamp: Date
 
-  @Column({ type: 'longblob', nullable: true })
+  @Column({
+    type: 'blob',
+    nullable: true,
+    columnDefinition: 'longblob'
+  } as any)
   photo: Buffer | null
 }

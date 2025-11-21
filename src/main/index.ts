@@ -49,7 +49,16 @@ function createWindow(): void {
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
-  ipcMain.handle('save-image', async (_, imageData: string) => {
+  const safeRegister = (channel: string, handler: (...args: any[]) => Promise<any> | any) => {
+    try {
+      ipcMain.removeHandler(channel)
+      ipcMain.handle(channel, handler)
+    } catch (error) {
+      console.warn(`Failed to register handler for ${channel}:`, error)
+    }
+  }
+
+  safeRegister('save-image', async (_, imageData: string) => {
     try {
       if (!imageData || !imageData.startsWith('data:image/jpeg;base64,')) {
         console.error(
@@ -73,7 +82,7 @@ const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
     }
   })
 
-  ipcMain.handle('find-employee-by-id', async (_, employeeId: string) => {
+  safeRegister('find-employee-by-id', async (_, employeeId: string) => {
     try {
       const dataSource = getDataSource()
       if (!dataSource || !dataSource.isInitialized) {
@@ -91,7 +100,7 @@ const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
     }
   })
 
-  ipcMain.handle('db-add-employee', async (_, employeeData: { name: string }) => {
+  safeRegister('db-add-employee', async (_, employeeData: { name: string }) => {
     try {
       const dataSource = getDataSource()
       if (!dataSource || !dataSource.isInitialized) {
@@ -111,7 +120,7 @@ const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
     }
   })
 
-  ipcMain.handle('db-update-employee', async (_, id: number, name: string) => {
+  safeRegister('db-update-employee', async (_, id: number, name: string) => {
     try {
       const dataSource = getDataSource()
       if (!dataSource || !dataSource.isInitialized) {
@@ -133,7 +142,7 @@ const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
     }
   })
 
-  ipcMain.handle('db-delete-employee', async (_, id: number) => {
+  safeRegister('db-delete-employee', async (_, id: number) => {
     try {
       const dataSource = getDataSource()
       if (!dataSource || !dataSource.isInitialized) {
@@ -152,7 +161,7 @@ const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
     }
   })
 
-  ipcMain.handle(
+  safeRegister(
     'save-punch',
     async (_, employeeId: string, type: 'IN' | 'OUT', photoData: string) => {
       try {
@@ -192,7 +201,7 @@ const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
     }
   )
 
-  ipcMain.handle(
+  safeRegister(
     'get-employee-punches-by-date-range',
     async (_, employeeId: string, startDate: string, endDate: string) => {
       try {
@@ -237,7 +246,7 @@ const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
     }
   )
 
-  ipcMain.handle('export-punches-to-pdf', async (_, reportTitle: string, punches: Punch[]) => {
+  safeRegister('export-punches-to-pdf', async (_, reportTitle: string, punches: Punch[]) => {
     try {
       const doc = new (jsPDF as any)({ unit: 'pt', format: 'a4' })
 
@@ -298,7 +307,7 @@ const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
     }
   })
 
-  ipcMain.handle('show-open-dialog', async (event, options) => {
+  safeRegister('show-open-dialog', async (event, options) => {
     const mainWindow = BrowserWindow.fromWebContents(event.sender)
     if (!mainWindow) {
       return { canceled: true, filePaths: [] }
@@ -313,6 +322,10 @@ app.whenReady().then(() => {
   const dbConfigManager = new DbConfigManager()
   ipcMain.handle('db-check-configured', () => {
     return dbConfigManager.hasConfig()
+  })
+
+  ipcMain.handle('db-get-config', () => {
+    return dbConfigManager.getConfig()
   })
 
   ipcMain.handle('db-test-connection', async (_, config) => {

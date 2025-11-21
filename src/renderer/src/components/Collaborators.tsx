@@ -1,6 +1,6 @@
-import { Alert, Button, Card, Form, Input, Modal, Space, Table, message } from 'antd' // Import Ant Design components
+import { Alert, Button, Card, Form, Input, Modal, Space, Table, message } from 'antd'; // Import Ant Design components
 import React, { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom' // Import useNavigate
+import { useNavigate } from 'react-router-dom'; // Import useNavigate
 
 interface Employee {
   id: number
@@ -34,7 +34,7 @@ const Collaborators: React.FC = () => {
         setEmployees(result.employees)
       } else {
         message.error(result.message || 'Falha ao buscar colaboradores')
-        setError(result.message || 'Failed to fetch employees')
+        setError(result.message || 'Falha ao buscar colaboradores')
       }
     } catch (err: any) {
       message.error(
@@ -44,7 +44,7 @@ const Collaborators: React.FC = () => {
       )
       setError(
         err.message === 'Database not initialized.'
-          ? 'Database not yet configured or initialized. Please go to Database Setup.'
+          ? 'Banco de dados não configurado ou inicializado. Por favor, vá para Configuração do Banco de Dados.'
           : err.message
       )
     } finally {

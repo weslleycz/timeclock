@@ -386,7 +386,7 @@ const ReportGenerator: React.FC = () => {
         centered
         width={600}
       >
-        {selectedPhoto && <Image src={selectedPhoto} alt="Punch Photo" style={{ width: '100%' }} />}
+        {selectedPhoto && <Image src={selectedPhoto} alt="Foto do Ponto" style={{ width: '100%' }} />}
       </Modal>
     </Card>
   )

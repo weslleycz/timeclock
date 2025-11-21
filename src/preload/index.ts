@@ -7,6 +7,7 @@ import { Punch } from '../main/entities/Punch'
 const api = {
   db: {
     checkConfigured: () => ipcRenderer.invoke('db-check-configured'),
+    getConfig: () => ipcRenderer.invoke('db-get-config'),
     testConnection: (config: DataSourceOptions) => ipcRenderer.invoke('db-test-connection', config),
     saveAndConnect: (config: DataSourceOptions) =>
       ipcRenderer.invoke('db-save-and-connect', config),

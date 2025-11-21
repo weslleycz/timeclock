@@ -1,6 +1,6 @@
-import React, { useRef, useCallback, useState } from 'react'
-import Webcam from 'react-webcam'
 import { Button, Card, Space } from 'antd'
+import React, { useCallback, useRef, useState } from 'react'
+import Webcam from 'react-webcam'
 
 interface WebcamCaptureProps {
   onCapture: (imageSrc: string) => void
@@ -51,7 +51,7 @@ const WebcamCapture: React.FC<WebcamCaptureProps> = ({ onCapture }) => {
           videoConstraints={{ width: 400, height: 300, facingMode: 'user' }}
         />
       ) : (
-        <img src={imgSrc} alt="Captured" style={{ maxWidth: '100%', height: 'auto' }} />
+        <img src={imgSrc} alt="Capturado" style={{ maxWidth: '100%', height: 'auto' }} />
       )}
       <div style={{ marginTop: '16px' }}>
         <Space>
