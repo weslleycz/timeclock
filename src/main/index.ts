@@ -11,7 +11,6 @@ import { getDataSource, initializeDataSource } from './database'
 import { DbConfigManager } from './dbConfig'
 import { Employee } from './entities/Employee'
 import { Punch, PunchType } from './entities/Punch'
-import { log } from 'console'
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-unused-vars
 const Store = require('electron-store')
@@ -203,10 +202,16 @@ const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
         }
         const punchRepository = dataSource.getRepository(Punch)
 
+        const [startYear, startMonth, startDay] = startDate.split('-').map(Number)
+        const start = new Date(startYear, startMonth - 1, startDay, 0, 0, 0, 0)
+
+        const [endYear, endMonth, endDay] = endDate.split('-').map(Number)
+        const end = new Date(endYear, endMonth - 1, endDay, 23, 59, 59, 999)
+
         const punches = await punchRepository.find({
           where: {
             employee: { employeeId: employeeId },
-            timestamp: Between(new Date(startDate), new Date(endDate))
+            timestamp: Between(start, end)
           },
           relations: ['employee'],
           order: { timestamp: 'ASC' }
@@ -265,7 +270,7 @@ const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
         }
 
         const employeeName = punch.employee?.name || 'Não informado'
-        const punchType = punch.type
+        const punchType = punch.type === 'IN' ? 'Entrada' : 'Saída'
         const timestamp = new Date(punch.timestamp).toLocaleString()
 
         doc.text(`${employeeName}`, margin, y)

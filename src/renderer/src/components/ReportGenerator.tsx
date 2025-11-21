@@ -143,7 +143,7 @@ const ReportGenerator: React.FC = () => {
           ...punch,
           date: dayjs(punch.timestamp).format('DD/MM/YYYY'),
           time: dayjs(punch.timestamp).format('HH:mm:ss'),
-          type: punch.type === 'IN' ? 'Entrada' : 'Saída',
+          type: punch.type,
           employee: { employeeId: punch.employee.employeeId, name: punch.employee.name },
           photoDataUrl: punch.photo || null
         }))
@@ -226,11 +226,14 @@ const ReportGenerator: React.FC = () => {
       dataIndex: 'type',
       key: 'type',
       width: 100,
-      render: (text: string) => (
-        <span style={{ color: text === 'Entrada' ? 'green' : 'red', fontWeight: 'bold' }}>
-          {text}
-        </span>
-      )
+      render: (text: string) => {
+        const label = text === 'IN' ? 'Entrada' : 'Saída'
+        return (
+          <span style={{ color: text === 'IN' ? 'green' : 'red', fontWeight: 'bold' }}>
+            {label}
+          </span>
+        )
+      }
     },
     {
       title: 'Foto',
