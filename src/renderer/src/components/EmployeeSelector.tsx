@@ -1,5 +1,6 @@
+import { UserOutlined } from '@ant-design/icons'
+import { Alert, Select, Spin } from 'antd'
 import React, { useEffect, useState } from 'react'
-import { Select, Spin, Alert, Card } from 'antd'
 
 interface Employee {
   employeeId: string
@@ -43,34 +44,52 @@ const EmployeeSelector: React.FC<EmployeeSelectorProps> = ({
   }, [])
 
   return (
-    <Card style={{ marginBottom: 16 }}>
+    <div>
       {loading ? (
-        <div style={{ textAlign: 'center' }}>
-          <Spin tip="Loading employees..." />
+        <div style={{ textAlign: 'center', padding: '32px' }}>
+          <Spin tip="Carregando funcionários..." size="large" />
         </div>
       ) : error ? (
-        <Alert message="Error" description={error} type="error" showIcon />
+        <Alert
+          message="Erro"
+          description={error}
+          type="error"
+          showIcon
+          style={{
+            borderRadius: 12,
+            border: '1px solid #ffccc7'
+          }}
+        />
       ) : (
-        <>
-          <label htmlFor="employee-select" style={{ display: 'block', marginBottom: '8px' }}>
-            Selecione um funcionário
-          </label>
-          <Select
-            id="employee-select"
-            value={selectedEmployeeId || undefined}
-            onChange={onSelectEmployee}
-            placeholder="Selecione um funcionário"
-            style={{ width: '100%' }}
-          >
-            {employees.map((employee) => (
-              <Select.Option key={employee.employeeId} value={employee.employeeId}>
-                {employee.name}
-              </Select.Option>
-            ))}
-          </Select>
-        </>
+        <Select
+          id="employee-select"
+          value={selectedEmployeeId || undefined}
+          onChange={onSelectEmployee}
+          placeholder="Selecione um funcionário"
+          style={{
+            width: '100%',
+            borderRadius: 12,
+            fontSize: 16
+          }}
+          size="large"
+          showSearch
+          filterOption={(input, option) =>
+            (option?.children as unknown as string)?.toLowerCase().includes(input.toLowerCase())
+          }
+          suffixIcon={<UserOutlined style={{ color: '#722ed1' }} />}
+          notFoundContent={loading ? <Spin size="small" /> : 'Nenhum funcionário encontrado'}
+        >
+          {employees.map((employee) => (
+            <Select.Option key={employee.employeeId} value={employee.employeeId}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <UserOutlined style={{ color: '#722ed1' }} />
+                <span>{employee.name}</span>
+              </div>
+            </Select.Option>
+          ))}
+        </Select>
       )}
-    </Card>
+    </div>
   )
 }
 

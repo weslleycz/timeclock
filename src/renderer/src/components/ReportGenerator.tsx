@@ -1,10 +1,19 @@
 import { Column } from '@ant-design/plots'
-import { Alert, Button, Card, DatePicker, Form, Image, Modal, Statistic, Table } from 'antd'
+import {
+  FileTextOutlined,
+  SearchOutlined,
+  FilePdfOutlined,
+  PictureOutlined,
+  CalendarOutlined
+} from '@ant-design/icons'
+import { Alert, Button, Card, DatePicker, Form, Image, Modal, Statistic, Table, Typography } from 'antd'
 import dayjs from 'dayjs'
 import duration from 'dayjs/plugin/duration'
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import EmployeeSelector from './EmployeeSelector'
+
+const { Title } = Typography
 
 dayjs.extend(duration)
 
@@ -23,7 +32,7 @@ const ReportGenerator: React.FC = () => {
   const [dateRange, setDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null]>([null, null])
   const [punches, setPunches] = useState<PunchRecord[]>([])
   const [loading, setLoading] = useState<boolean>(false)
-  const [status, setStatus] = useState<{ type: 'error' | 'success'; message: string } | null>(null)
+  const [status, setStatus] = useState<{ type: 'error' | 'success' | 'info'; message: string } | null>(null)
   const [totalHours, setTotalHours] = useState<string | null>(null)
   const [selectedEmployeeName, setSelectedEmployeeName] = useState<string | undefined>(undefined)
 
@@ -32,7 +41,7 @@ const ReportGenerator: React.FC = () => {
   const [isPhotoModalVisible, setIsPhotoModalVisible] = useState<boolean>(false)
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null)
 
-  const displayMessage = (type: 'success' | 'error', content: string) => {
+  const displayMessage = (type: 'success' | 'error' | 'info', content: string) => {
     setStatus({ type, message: content })
     // Only auto-dismiss success messages to allow users to read errors
     if (type === 'success') {
@@ -40,18 +49,94 @@ const ReportGenerator: React.FC = () => {
     }
   }
 
+  const generateReport = useCallback(
+    async (showSuccessMessage = false) => {
+      const [startDate, endDate] = dateRange
+      if (!employeeId) {
+        return
+      }
+
+      setLoading(true)
+      if (!showSuccessMessage) {
+        setStatus(null) // Clear previous status only if not manually triggered
+      }
+
+      try {
+        // Fetch employee details for name
+        const employeeResult = await window.api.findEmployeeByEmployeeId(employeeId)
+        if (employeeResult.success && employeeResult.employee) {
+          setSelectedEmployeeName(employeeResult.employee.name)
+        }
+
+        const result = await window.api.getEmployeePunchesByDateRange(
+          employeeId,
+          startDate?.format('YYYY-MM-DD') || null,
+          endDate?.format('YYYY-MM-DD') || null
+        )
+
+        if (result.success && result.punches) {
+          const formattedPunches = result.punches.map((punch) => ({
+            ...punch,
+            date: dayjs(punch.timestamp).format('DD/MM/YYYY'),
+            time: dayjs(punch.timestamp).format('HH:mm:ss'),
+            type: punch.type,
+            employee: { employeeId: punch.employee.employeeId, name: punch.employee.name },
+            photoDataUrl: punch.photo || null
+          }))
+          setPunches(formattedPunches)
+
+          if (formattedPunches.length === 0) {
+            if (startDate || endDate) {
+              displayMessage('error', 'Nenhum registro encontrado para o período selecionado.')
+            } else {
+              displayMessage('info', 'Nenhum registro encontrado para este funcionário.')
+            }
+          } else if (showSuccessMessage) {
+            displayMessage('success', 'Relatório atualizado com sucesso!')
+          }
+        } else {
+          displayMessage('error', result.message || 'Falha ao gerar relatório.')
+          setPunches([])
+        }
+      } catch (error: any) {
+        displayMessage('error', `Erro ao gerar relatório: ${error.message}`)
+        console.error('Error generating report:', error)
+        setPunches([])
+      } finally {
+        setLoading(false)
+      }
+    },
+    [employeeId, dateRange]
+  )
+
   // Initialize from URL params if present
   useEffect(() => {
     if (paramEmployeeId) {
       setEmployeeId(paramEmployeeId)
-      // Optionally fetch employee name immediately if needed,
-      // but generateReport will handle it when called or we can trigger it here.
-      // Let's trigger a report generation if we have an ID, or just set the ID and let user pick dates?
-      // Better to just set ID. User might want to pick dates.
-      // But if coming from "View Report", maybe we want to show something default?
-      // For now, just setting the ID is enough to pre-fill the selector.
     }
   }, [paramEmployeeId])
+
+  // Auto-load report when employee is selected
+  useEffect(() => {
+    if (employeeId) {
+      generateReport()
+    } else {
+      // Clear data when no employee is selected
+      setPunches([])
+      setSelectedEmployeeName(undefined)
+    }
+  }, [employeeId, generateReport])
+
+  // Auto-reload when date range changes (if employee is selected)
+  useEffect(() => {
+    if (employeeId) {
+      // Small delay to avoid too many calls when user is selecting dates
+      const timeoutId = setTimeout(() => {
+        generateReport()
+      }, 300)
+      return () => clearTimeout(timeoutId)
+    }
+  }, [dateRange, employeeId, generateReport])
 
   useEffect(() => {
     if (punches.length > 0) {
@@ -111,61 +196,6 @@ const ReportGenerator: React.FC = () => {
     setChartData(chartDataFormatted)
   }
 
-  const generateReport = async () => {
-    // If triggered by form submit, use state.
-    // If we want to auto-trigger on mount with params, we'd need a separate effect.
-    // For now, manual trigger is fine even with pre-filled ID.
-
-    const [startDate, endDate] = dateRange
-    if (!employeeId) {
-      displayMessage('error', 'Por favor, selecione um funcionário.')
-      return
-    }
-
-    setLoading(true)
-    setStatus(null) // Clear previous status
-
-    try {
-      // Fetch employee details for name
-      const employeeResult = await window.api.findEmployeeByEmployeeId(employeeId)
-      if (employeeResult.success && employeeResult.employee) {
-        setSelectedEmployeeName(employeeResult.employee.name)
-      }
-
-      const result = await window.api.getEmployeePunchesByDateRange(
-        employeeId,
-        startDate?.format('YYYY-MM-DD') || null,
-        endDate?.format('YYYY-MM-DD') || null
-      )
-
-      if (result.success && result.punches) {
-        const formattedPunches = result.punches.map((punch) => ({
-          ...punch,
-          date: dayjs(punch.timestamp).format('DD/MM/YYYY'),
-          time: dayjs(punch.timestamp).format('HH:mm:ss'),
-          type: punch.type,
-          employee: { employeeId: punch.employee.employeeId, name: punch.employee.name },
-          photoDataUrl: punch.photo || null
-        }))
-        setPunches(formattedPunches)
-
-        if (formattedPunches.length === 0) {
-          displayMessage('error', 'Nenhum registro encontrado para o período selecionado.')
-        } else {
-          displayMessage('success', 'Relatório gerado com sucesso!')
-        }
-      } else {
-        displayMessage('error', result.message || 'Falha ao gerar relatório.')
-        setPunches([])
-      }
-    } catch (error: any) {
-      displayMessage('error', `Erro ao gerar relatório: ${error.message}`)
-      console.error('Error generating report:', error)
-      setPunches([])
-    } finally {
-      setLoading(false)
-    }
-  }
 
   const handleExportPdf = async () => {
     if (punches.length === 0) {
@@ -245,10 +275,12 @@ const ReportGenerator: React.FC = () => {
           <Button
             size="small"
             type="link"
+            icon={<PictureOutlined />}
             onClick={() => {
               setSelectedPhoto(photo)
               setIsPhotoModalVisible(true)
             }}
+            style={{ borderRadius: 6 }}
           >
             Ver Foto
           </Button>
@@ -259,20 +291,28 @@ const ReportGenerator: React.FC = () => {
   ]
 
   return (
-    <Card title="Relatório de Pontos" style={{ margin: '24px 16px', padding: 24 }}>
-      <Form layout="vertical" onFinish={generateReport}>
+    <Card
+      title={
+        <Title level={3} style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 12 }}>
+          <FileTextOutlined style={{ color: '#722ed1' }} />
+          Relatório de Pontos
+        </Title>
+      }
+      style={{ margin: 0, padding: 24, borderRadius: 12 }}
+    >
+      <Form layout="vertical" onFinish={() => generateReport(true)}>
         {status && (
           <Alert
             message={status.message}
             type={status.type}
             showIcon
-            style={{ marginBottom: '16px' }}
+            style={{ marginBottom: '16px', borderRadius: 8 }}
             closable
             onClose={() => setStatus(null)}
           />
         )}
 
-        <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
           <Form.Item label="Funcionário" style={{ minWidth: '250px', flex: 1 }}>
             <EmployeeSelector
               onSelectEmployee={(value) => setEmployeeId(value)}
@@ -280,12 +320,19 @@ const ReportGenerator: React.FC = () => {
             />
           </Form.Item>
 
-          <Form.Item label="Período" style={{ minWidth: '250px', flex: 1 }}>
+          <Form.Item 
+            label="Período (opcional)" 
+            style={{ minWidth: '250px', flex: 1 }}
+            help="Deixe em branco para ver todo o histórico"
+          >
             <DatePicker.RangePicker
               value={dateRange}
               onChange={(dates) => setDateRange(dates as [dayjs.Dayjs | null, dayjs.Dayjs | null])}
               style={{ width: '100%' }}
               format="DD/MM/YYYY"
+              size="large"
+              suffixIcon={<CalendarOutlined />}
+              allowClear
             />
           </Form.Item>
 
@@ -294,33 +341,53 @@ const ReportGenerator: React.FC = () => {
               type="primary"
               htmlType="submit"
               loading={loading}
-              icon={
-                <span
-                  className="material-icons"
-                  style={{ fontSize: '16px', verticalAlign: 'middle', marginRight: '4px' }}
-                >
-                  search
-                </span>
-              }
+              icon={<SearchOutlined />}
+              size="large"
+              style={{ borderRadius: 8, height: 40 }}
             >
-              Gerar
+              Atualizar
             </Button>
           </Form.Item>
         </div>
       </Form>
 
-      {punches.length > 0 && (
+      {employeeId && (
         <div style={{ marginTop: '24px' }}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '16px'
-            }}
-          >
-            <h3>Resultados: {selectedEmployeeName}</h3>
-            <Button type="default" onClick={handleExportPdf}>
+          {punches.length > 0 ? (
+            <>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '16px'
+                }}
+              >
+                <Title level={4} style={{ margin: 0 }}>
+                  Histórico: {selectedEmployeeName}
+                  {dateRange[0] || dateRange[1] ? (
+                    <span style={{ fontSize: 14, fontWeight: 400, color: '#8c8c8c', marginLeft: 8 }}>
+                      {dateRange[0] && dateRange[1]
+                        ? `(${dateRange[0].format('DD/MM/YYYY')} a ${dateRange[1].format('DD/MM/YYYY')})`
+                        : dateRange[0]
+                          ? `(a partir de ${dateRange[0].format('DD/MM/YYYY')})`
+                          : dateRange[1]
+                            ? `(até ${dateRange[1].format('DD/MM/YYYY')})`
+                            : ''}
+                    </span>
+                  ) : (
+                    <span style={{ fontSize: 14, fontWeight: 400, color: '#8c8c8c', marginLeft: 8 }}>
+                      (Histórico completo)
+                    </span>
+                  )}
+                </Title>
+            <Button
+              type="default"
+              icon={<FilePdfOutlined />}
+              onClick={handleExportPdf}
+              size="large"
+              style={{ borderRadius: 8 }}
+            >
               Exportar PDF
             </Button>
           </div>
@@ -329,25 +396,30 @@ const ReportGenerator: React.FC = () => {
             <Statistic
               title="Total de Horas no Período"
               value={totalHours}
+              valueStyle={{ color: '#722ed1', fontSize: 28, fontWeight: 600 }}
               style={{
                 marginBottom: '24px',
-                background: '#f0f2f5',
-                padding: '16px',
-                borderRadius: '8px'
+                background: 'linear-gradient(135deg, #f0f2f5 0%, #e6f7ff 100%)',
+                padding: '24px',
+                borderRadius: '12px',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)'
               }}
             />
           )}
 
           {chartData.length > 0 && (
             <div style={{ marginBottom: '32px' }}>
-              <h4>Horas por Dia</h4>
-              <Column
+              <Title level={4} style={{ marginBottom: 16 }}>
+                Horas por Dia
+              </Title>
+              <div style={{ background: '#fff', padding: '16px', borderRadius: 12, boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)' }}>
+                <Column
                 data={chartData}
                 xField="date"
                 yField="hours"
                 seriesField="date"
                 color={() => {
-                  return '#1890ff'
+                  return '#722ed1'
                 }}
                 label={{
                   position: 'middle',
@@ -363,6 +435,7 @@ const ReportGenerator: React.FC = () => {
                 yAxis={{ title: { text: 'Horas' } }}
                 height={300}
               />
+              </div>
             </div>
           )}
 
@@ -370,21 +443,41 @@ const ReportGenerator: React.FC = () => {
             columns={columns}
             dataSource={punches}
             rowKey="id"
-            pagination={{ pageSize: 10 }}
+            pagination={{ pageSize: 10, showSizeChanger: true, showTotal: (total) => `Total: ${total}` }}
             loading={loading}
             bordered
             size="middle"
+            style={{ borderRadius: 8 }}
           />
+            </>
+          ) : (
+            !loading && (
+              <div style={{ textAlign: 'center', padding: '48px', color: '#8c8c8c' }}>
+                <FileTextOutlined style={{ fontSize: 48, marginBottom: 16, opacity: 0.3 }} />
+                <p style={{ fontSize: 16 }}>
+                  {dateRange[0] || dateRange[1]
+                    ? 'Nenhum registro encontrado para o período selecionado.'
+                    : 'Nenhum registro encontrado para este funcionário.'}
+                </p>
+              </div>
+            )
+          )}
         </div>
       )}
 
       <Modal
         open={isPhotoModalVisible}
-        title="Foto do Ponto"
+        title={
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <PictureOutlined style={{ color: '#722ed1' }} />
+            Foto do Ponto
+          </span>
+        }
         footer={null}
         onCancel={() => setIsPhotoModalVisible(false)}
         centered
         width={600}
+        style={{ borderRadius: 12 }}
       >
         {selectedPhoto && <Image src={selectedPhoto} alt="Foto do Ponto" style={{ width: '100%' }} />}
       </Modal>

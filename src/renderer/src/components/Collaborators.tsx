@@ -1,6 +1,15 @@
-import { Alert, Button, Card, Form, Input, Modal, Space, Table, message } from 'antd'; // Import Ant Design components
+import {
+  PlusOutlined,
+  EditOutlined,
+  DeleteOutlined,
+  FileTextOutlined,
+  TeamOutlined
+} from '@ant-design/icons'
+import { Alert, Button, Card, Form, Input, Modal, Space, Table, message, Typography } from 'antd'
 import React, { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'; // Import useNavigate
+import { useNavigate } from 'react-router-dom'
+
+const { Title } = Typography
 
 interface Employee {
   id: number
@@ -167,25 +176,51 @@ const Collaborators: React.FC = () => {
       key: 'actions',
       render: (_: any, record: Employee) => (
         <Space size="middle">
-          <Button type="primary" onClick={() => handleEditClick(record)}>
+          <Button
+            type="primary"
+            icon={<EditOutlined />}
+            onClick={() => handleEditClick(record)}
+            style={{ borderRadius: 6 }}
+          >
             Editar
           </Button>
-          <Button type="default" danger onClick={() => handleDeleteClick(record)}>
+          <Button
+            danger
+            icon={<DeleteOutlined />}
+            onClick={() => handleDeleteClick(record)}
+            style={{ borderRadius: 6 }}
+          >
             Excluir
           </Button>
-          <Button onClick={() => navigate(`/reports/${record.employeeId}`)}>Ver Relatório</Button>
+          <Button
+            icon={<FileTextOutlined />}
+            onClick={() => navigate(`/reports/${record.employeeId}`)}
+            style={{ borderRadius: 6 }}
+          >
+            Ver Relatório
+          </Button>
         </Space>
       )
     }
   ]
 
   return (
-    <Card title="Gerenciamento de Colaboradores" style={{ margin: '24px 16px', padding: 24 }}>
+    <Card
+      title={
+        <Title level={3} style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 12 }}>
+          <TeamOutlined style={{ color: '#722ed1' }} />
+          Gerenciamento de Colaboradores
+        </Title>
+      }
+      style={{ margin: 0, padding: 24, borderRadius: 12 }}
+    >
       <Button
         type="primary"
+        icon={<PlusOutlined />}
         onClick={handleCreateClick}
         loading={loading}
-        style={{ marginBottom: 16 }}
+        style={{ marginBottom: 16, borderRadius: 8, height: 40 }}
+        size="large"
       >
         Adicionar Colaborador
       </Button>
@@ -204,17 +239,29 @@ const Collaborators: React.FC = () => {
           dataSource={employees}
           rowKey="id"
           loading={loading}
-          pagination={{ pageSize: 10 }}
+          pagination={{
+            pageSize: 10,
+            showSizeChanger: true,
+            showTotal: (total) => `Total: ${total}`
+          }}
+          style={{ borderRadius: 8 }}
+          bordered
         />
       )}
 
       {/* Create Employee Modal */}
       <Modal
-        title="Adicionar Novo Colaborador"
+        title={
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <PlusOutlined style={{ color: '#722ed1' }} />
+            Adicionar Novo Colaborador
+          </span>
+        }
         open={showCreateModal}
         onCancel={handleCloseCreateModal}
         footer={null}
         destroyOnClose
+        style={{ borderRadius: 12 }}
       >
         <Form
           form={createForm}
@@ -242,11 +289,17 @@ const Collaborators: React.FC = () => {
 
       {/* Edit Employee Modal */}
       <Modal
-        title="Editar Colaborador"
+        title={
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <EditOutlined style={{ color: '#722ed1' }} />
+            Editar Colaborador
+          </span>
+        }
         open={showEditModal}
         onCancel={handleCloseEditModal}
         footer={null}
         destroyOnClose
+        style={{ borderRadius: 12 }}
       >
         <Form
           form={editForm}

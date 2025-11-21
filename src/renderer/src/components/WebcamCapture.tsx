@@ -1,6 +1,9 @@
-import { Button, Card, Space } from 'antd'
+import { Button, Space, Typography } from 'antd'
+import { CameraOutlined, ReloadOutlined } from '@ant-design/icons'
 import React, { useCallback, useRef, useState } from 'react'
 import Webcam from 'react-webcam'
+
+const { Text } = Typography
 
 interface WebcamCaptureProps {
   onCapture: (imageSrc: string) => void
@@ -17,7 +20,7 @@ const WebcamCapture: React.FC<WebcamCaptureProps> = ({ onCapture }) => {
         'Captured imageSrc (first 50 chars):',
         imageSrc ? imageSrc.substring(0, 50) + '...' : 'No imageSrc'
       )
-      console.log('Captured imageSrc length:', imageSrc ? imageSrc.length : 0) // Log the length
+      console.log('Captured imageSrc length:', imageSrc ? imageSrc.length : 0)
 
       if (imageSrc && imageSrc.startsWith('data:image/jpeg;base64,')) {
         setImgSrc(imageSrc)
@@ -40,31 +43,106 @@ const WebcamCapture: React.FC<WebcamCaptureProps> = ({ onCapture }) => {
   }, [webcamRef, onCapture])
 
   return (
-    <Card style={{ textAlign: 'center', marginTop: '16px' }}>
-      {!imgSrc ? (
-        <Webcam
-          audio={false}
-          ref={webcamRef}
-          screenshotFormat="image/jpeg"
-          width={400}
-          height={300}
-          videoConstraints={{ width: 400, height: 300, facingMode: 'user' }}
-        />
-      ) : (
-        <img src={imgSrc} alt="Capturado" style={{ maxWidth: '100%', height: 'auto' }} />
-      )}
-      <div style={{ marginTop: '16px' }}>
-        <Space>
-          {!imgSrc ? (
-            <Button type="primary" onClick={capture}>
-              Capturar Foto
-            </Button>
-          ) : (
-            <Button onClick={() => setImgSrc(null)}>Tentar Novamente</Button>
-          )}
-        </Space>
+    <div style={{ textAlign: 'center' }}>
+      <div
+        style={{
+          position: 'relative',
+          display: 'inline-block',
+          borderRadius: 16,
+          overflow: 'hidden',
+          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.15)',
+          background: '#000',
+          marginBottom: 24
+        }}
+      >
+        {!imgSrc ? (
+          <Webcam
+            audio={false}
+            ref={webcamRef}
+            screenshotFormat="image/jpeg"
+            style={{
+              width: '100%',
+              maxWidth: 640,
+              height: 'auto',
+              display: 'block'
+            }}
+            videoConstraints={{ width: 1280, height: 720, facingMode: 'user' }}
+          />
+        ) : (
+          <img
+            src={imgSrc}
+            alt="Capturado"
+            style={{
+              maxWidth: 640,
+              width: '100%',
+              height: 'auto',
+              display: 'block'
+            }}
+          />
+        )}
+        {!imgSrc && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 16,
+              left: '50%',
+              transform: 'translateX(-50%)',
+              background: 'rgba(0, 0, 0, 0.6)',
+              padding: '8px 16px',
+              borderRadius: 8,
+              color: '#fff',
+              fontSize: 12
+            }}
+          >
+            Posicione-se bem na frente da câmera
+          </div>
+        )}
       </div>
-    </Card>
+      <Space size="large">
+        {!imgSrc ? (
+          <Button
+            type="primary"
+            size="large"
+            icon={<CameraOutlined />}
+            onClick={capture}
+            style={{
+              height: 48,
+              fontSize: 16,
+              fontWeight: 600,
+              borderRadius: 12,
+              background: 'linear-gradient(135deg, #722ed1 0%, #9254de 100%)',
+              border: 'none',
+              boxShadow: '0 4px 12px rgba(114, 46, 209, 0.4)',
+              padding: '0 32px'
+            }}
+          >
+            Capturar Foto
+          </Button>
+        ) : (
+          <Button
+            size="large"
+            icon={<ReloadOutlined />}
+            onClick={() => setImgSrc(null)}
+            style={{
+              height: 48,
+              fontSize: 16,
+              fontWeight: 600,
+              borderRadius: 12,
+              padding: '0 32px'
+            }}
+          >
+            Tentar Novamente
+          </Button>
+        )}
+      </Space>
+      {!imgSrc && (
+        <div style={{ marginTop: 16 }}>
+          <Text type="secondary" style={{ fontSize: 14 }}>
+            Clique em "Capturar Foto" quando estiver pronto
+          </Text>
+        </div>
+      )}
+    </div>
   )
 }
 

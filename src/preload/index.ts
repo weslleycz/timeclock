@@ -22,8 +22,11 @@ const api = {
     ipcRenderer.invoke('find-employee-by-id', employeeId),
   savePunch: (employeeId: string, type: 'IN' | 'OUT', photoData: string) =>
     ipcRenderer.invoke('save-punch', employeeId, type, photoData),
-  getEmployeePunchesByDateRange: (employeeId: string, startDate: string, endDate: string) =>
-    ipcRenderer.invoke('get-employee-punches-by-date-range', employeeId, startDate, endDate),
+  getEmployeePunchesByDateRange: (
+    employeeId: string,
+    startDate: string | null,
+    endDate: string | null
+  ) => ipcRenderer.invoke('get-employee-punches-by-date-range', employeeId, startDate, endDate),
   exportPunchesToPdf: (reportTitle: string, punches: Punch[]) =>
     ipcRenderer.invoke('export-punches-to-pdf', reportTitle, punches),
   updateEmployee: (id: number, name: string) => ipcRenderer.invoke('db-update-employee', id, name),

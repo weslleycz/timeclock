@@ -1,26 +1,33 @@
 @import 'antd/dist/reset.css';
 
-/* Corporate UI Styling */
+/* Modern UI Styling */
 
 /* Color Palette */
 :root {
-  --corporate-primary: #0056b3; /* Darker Blue */
-  --corporate-secondary: #f8f9fa; /* Light Gray */
-  --corporate-accent: #28a745; /* Green for success/actions */
-  --corporate-text-dark: #343a40; /* Dark text */
+  --corporate-primary: #722ed1; /* Purple */
+  --corporate-primary-dark: #531dab;
+  --corporate-primary-light: #9254de;
+  --corporate-secondary: #f0f2f5; /* Light Gray */
+  --corporate-accent: #52c41a; /* Green for success/actions */
+  --corporate-accent-hover: #73d13d;
+  --corporate-text-dark: #262626; /* Dark text */
   --corporate-text-light: #ffffff; /* Light text */
-  --corporate-border: #ced4da; /* Light border */
-  --corporate-background: #e9ecef; /* Very light background */
+  --corporate-border: #d9d9d9; /* Light border */
+  --corporate-background: #f5f5f5; /* Very light background */
+  --corporate-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --corporate-card-shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.12);
 }
 
 /* Base Styles */
 body {
-  font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   color: var(--corporate-text-dark);
-  background-color: var(--corporate-background);
+  background: linear-gradient(135deg, #f5f0ff 0%, #e6d5f7 100%);
   margin: 0;
   padding: 0;
   line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* Headings */
@@ -30,14 +37,19 @@ h3,
 h4,
 h5,
 h6 {
-  color: var(--corporate-primary);
+  color: var(--corporate-text-dark);
   margin-top: 1rem;
   margin-bottom: 0.5rem;
   font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 h1 {
   font-size: 2.5rem;
+  background: linear-gradient(135deg, var(--corporate-primary) 0%, var(--corporate-primary-light) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 h2 {
   font-size: 2rem;
@@ -75,7 +87,7 @@ h3 {
 
 .btn:focus {
   outline: 0;
-  box-shadow: 0 0 0 0.25rem rgba(0, 123, 255, 0.25);
+  box-shadow: 0 0 0 0.25rem rgba(114, 46, 209, 0.25);
 }
 
 .btn-primary {
@@ -86,8 +98,8 @@ h3 {
 
 .btn-primary:hover {
   color: #fff;
-  background-color: #004085;
-  border-color: #004085;
+  background-color: #531dab;
+  border-color: #531dab;
 }
 
 .btn-secondary {
@@ -133,7 +145,7 @@ select,
 input:focus,
 select:focus {
   border-color: var(--corporate-primary);
-  box-shadow: 0 0 0 0.2rem rgba(0, 86, 179, 0.25);
+  box-shadow: 0 0 0 0.2rem rgba(114, 46, 209, 0.25);
   outline: none;
 }
 
@@ -162,17 +174,25 @@ select:focus {
   max-width: 960px;
   margin: 0 auto;
   padding: 1.5rem;
-  background-color: var(--corporate-secondary);
-  border-radius: 0.5rem;
-  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  background-color: var(--corporate-text-light);
+  border-radius: 12px;
+  box-shadow: var(--corporate-card-shadow);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .card {
   background-color: var(--corporate-text-light);
   border: 1px solid var(--corporate-border);
-  border-radius: 0.25rem;
+  border-radius: 12px;
   padding: 1.5rem;
   margin-bottom: 1rem;
+  box-shadow: var(--corporate-card-shadow);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card:hover {
+  box-shadow: var(--corporate-card-shadow-hover);
+  transform: translateY(-2px);
 }
 
 .text-center {
@@ -273,7 +293,7 @@ select:focus {
 }
 
 .nav-link:hover {
-  color: #cce5ff; /* Lighter shade of primary */
+  color: #d3adf7; /* Lighter shade of primary */
 }
 
 .content-area {
@@ -312,5 +332,171 @@ select:focus {
 
 .table-hover tbody tr:hover {
   color: var(--corporate-text-dark);
-  background-color: rgba(0, 0, 0, 0.075);
+  background-color: rgba(114, 46, 209, 0.08);
+  transition: background-color 0.2s ease;
+}
+
+/* Smooth animations */
+* {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--corporate-secondary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--corporate-border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--corporate-primary-light);
+}
+
+/* Ant Design Card improvements */
+.ant-card {
+  border-radius: 12px !important;
+  box-shadow: var(--corporate-card-shadow) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.ant-card:hover {
+  box-shadow: var(--corporate-card-shadow-hover) !important;
+}
+
+.ant-card-head {
+  border-bottom: 1px solid var(--corporate-border) !important;
+}
+
+/* Ant Design Button improvements */
+.ant-btn {
+  border-radius: 6px !important;
+  transition: all 0.2s ease !important;
+}
+
+.ant-btn-primary {
+  background: linear-gradient(135deg, var(--corporate-primary) 0%, var(--corporate-primary-light) 100%) !important;
+  border: none !important;
+}
+
+.ant-btn-primary:hover {
+  background: linear-gradient(135deg, var(--corporate-primary-dark) 0%, var(--corporate-primary) 100%) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(114, 46, 209, 0.3) !important;
+}
+
+/* Ant Design Input improvements */
+.ant-input,
+.ant-input-password,
+.ant-select-selector {
+  border-radius: 8px !important;
+  transition: all 0.2s ease !important;
+}
+
+.ant-input:focus,
+.ant-input-password:focus,
+.ant-select-focused .ant-select-selector {
+  border-color: var(--corporate-primary) !important;
+  box-shadow: 0 0 0 2px rgba(114, 46, 209, 0.1) !important;
+}
+
+/* Ant Design Table improvements */
+.ant-table {
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+.ant-table-thead > tr > th {
+  background: linear-gradient(135deg, #fafafa 0%, #f0f0f0 100%) !important;
+  font-weight: 600 !important;
+}
+
+/* Ant Design Modal improvements */
+.ant-modal-content {
+  border-radius: 12px !important;
+}
+
+.ant-modal-header {
+  border-radius: 12px 12px 0 0 !important;
+  border-bottom: 1px solid var(--corporate-border) !important;
+}
+
+/* Ant Design Menu improvements */
+.ant-menu {
+  background: #fff !important;
+}
+
+.ant-menu-item {
+  margin: 4px 8px !important;
+  border-radius: 6px !important;
+  transition: all 0.2s ease !important;
+}
+
+.ant-menu-item-selected {
+  background: linear-gradient(135deg, #f9f0ff 0%, #efdbff 100%) !important;
+  color: #722ed1 !important;
+  font-weight: 600 !important;
+  border-radius: 6px !important;
+}
+
+.ant-menu-item-selected::after {
+  display: none !important;
+}
+
+.ant-menu-item:hover {
+  background: #f9f0ff !important;
+  color: #722ed1 !important;
+  border-radius: 6px !important;
+}
+
+.ant-menu-item-icon {
+  color: inherit !important;
+}
+
+.ant-menu-item-selected .ant-menu-item-icon {
+  color: #722ed1 !important;
+}
+
+/* Sider improvements */
+.ant-layout-sider {
+  border-right: 1px solid #f0f0f0 !important;
+}
+
+.ant-layout-sider-collapsed .ant-menu-item {
+  padding: 0 20px !important;
+  text-align: center !important;
+  justify-content: center !important;
+}
+
+.ant-layout-sider-collapsed .ant-menu-item-icon {
+  margin-right: 0 !important;
+}
+
+.ant-layout-sider-collapsed .ant-menu-title-content {
+  display: none !important;
+}
+
+/* Loading spinner improvements */
+.ant-spin-dot-item {
+  background-color: var(--corporate-primary) !important;
+}
+
+/* Statistic improvements */
+.ant-statistic-title {
+  color: var(--corporate-text-dark) !important;
+  font-weight: 500 !important;
+}
+
+/* Form improvements */
+.ant-form-item-label > label {
+  font-weight: 500 !important;
+  color: var(--corporate-text-dark) !important;
 }

@@ -203,7 +203,7 @@ const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
 
   safeRegister(
     'get-employee-punches-by-date-range',
-    async (_, employeeId: string, startDate: string, endDate: string) => {
+    async (_, employeeId: string, startDate: string | null, endDate: string | null) => {
       try {
         const dataSource = getDataSource()
         if (!dataSource || !dataSource.isInitialized) {
@@ -211,17 +211,38 @@ const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
         }
         const punchRepository = dataSource.getRepository(Punch)
 
-        const [startYear, startMonth, startDay] = startDate.split('-').map(Number)
-        const start = new Date(startYear, startMonth - 1, startDay, 0, 0, 0, 0)
+        // Build where clause conditionally based on whether dates are provided
+        const whereCondition: any = {
+          employee: { employeeId: employeeId }
+        }
 
-        const [endYear, endMonth, endDay] = endDate.split('-').map(Number)
-        const end = new Date(endYear, endMonth - 1, endDay, 23, 59, 59, 999)
+        // If dates are provided, add date range filter
+        if (startDate || endDate) {
+          let start: Date
+          let end: Date
+
+          if (startDate) {
+            const [startYear, startMonth, startDay] = startDate.split('-').map(Number)
+            start = new Date(startYear, startMonth - 1, startDay, 0, 0, 0, 0)
+          } else {
+            // If no start date, use a very old date
+            start = new Date(1970, 0, 1, 0, 0, 0, 0)
+          }
+
+          if (endDate) {
+            const [endYear, endMonth, endDay] = endDate.split('-').map(Number)
+            end = new Date(endYear, endMonth - 1, endDay, 23, 59, 59, 999)
+          } else {
+            // If no end date, use a very future date
+            end = new Date(2100, 11, 31, 23, 59, 59, 999)
+          }
+
+          whereCondition.timestamp = Between(start, end)
+        }
+        // If no dates provided, whereCondition will only filter by employeeId (all records)
 
         const punches = await punchRepository.find({
-          where: {
-            employee: { employeeId: employeeId },
-            timestamp: Between(start, end)
-          },
+          where: whereCondition,
           relations: ['employee'],
           order: { timestamp: 'ASC' }
         })
