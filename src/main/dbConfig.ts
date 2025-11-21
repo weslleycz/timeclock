@@ -32,7 +32,10 @@ export class DbConfigManager {
         ...config,
         // Conditionally set the database type and path
         ...(config.type === 'sqlite'
-          ? { type: 'sqlite', database: config.database || join(app.getPath('userData'), 'timeclock.sqlite') }
+          ? {
+              type: 'sqlite',
+              database: config.database || join(app.getPath('userData'), 'timeclock.sqlite')
+            }
           : { type: 'mysql' }), // Default to mysql if not sqlite
         synchronize: true, // For dev/prototype
         logging: false,

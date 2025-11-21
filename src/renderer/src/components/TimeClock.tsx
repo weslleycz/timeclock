@@ -21,12 +21,18 @@ const TimeClock: React.FC<TimeClockProps> = ({ onPunchRecorded }) => {
 
   const handleCapture = async (imageData: string) => {
     setIsCapturing(false)
-    console.log('Captured image data (TimeClock - first 50 chars):', imageData.substring(0, 50) + '...')
+    console.log(
+      'Captured image data (TimeClock - first 50 chars):',
+      imageData.substring(0, 50) + '...'
+    )
     console.log('Captured image data (TimeClock - length):', imageData.length)
 
     if (!imageData || !imageData.startsWith('data:image/jpeg;base64,')) {
       displayMessage('error', 'Erro: Dados da imagem inválidos. Formato esperado: base64 JPEG.')
-      console.error('Invalid image data format in TimeClock.', imageData ? imageData.substring(0, 100) + '...' : 'No data')
+      console.error(
+        'Invalid image data format in TimeClock.',
+        imageData ? imageData.substring(0, 100) + '...' : 'No data'
+      )
       return
     }
 
@@ -35,12 +41,18 @@ const TimeClock: React.FC<TimeClockProps> = ({ onPunchRecorded }) => {
 
     if (employeeId && currentPunchType) {
       const employeeResult = await window.api.findEmployeeByEmployeeId(employeeId)
-      const employeeName = employeeResult.success && employeeResult.employee ? employeeResult.employee.name : employeeId
+      const employeeName =
+        employeeResult.success && employeeResult.employee
+          ? employeeResult.employee.name
+          : employeeId
 
       // Pass base64 string directly to savePunch
       const savePunchResult = await window.api.savePunch(employeeId, currentPunchType, imageData)
       if (savePunchResult.success) {
-        displayMessage('success', `${currentPunchType === 'IN' ? 'Entrada' : 'Saída'} registrada com sucesso para o funcionário ${employeeName}!`)
+        displayMessage(
+          'success',
+          `${currentPunchType === 'IN' ? 'Entrada' : 'Saída'} registrada com sucesso para o funcionário ${employeeName}!`
+        )
         onPunchRecorded()
         setEmployeeId(undefined)
         setCapturedImagePath(null)
@@ -97,11 +109,7 @@ const TimeClock: React.FC<TimeClockProps> = ({ onPunchRecorded }) => {
         >
           Entrada
         </Button>
-        <Button
-          onClick={() => handlePunch('OUT')}
-          disabled={isCapturing || !employeeId}
-          block
-        >
+        <Button onClick={() => handlePunch('OUT')} disabled={isCapturing || !employeeId} block>
           Saída
         </Button>
 
@@ -115,7 +123,11 @@ const TimeClock: React.FC<TimeClockProps> = ({ onPunchRecorded }) => {
         {capturedImagePath && !isCapturing && (
           <div style={{ textAlign: 'center', marginTop: '16px' }}>
             <p>Última foto capturada:</p>
-            <img src={capturedImagePath} alt="Captured" style={{ maxWidth: '100%', marginTop: '10px' }} />
+            <img
+              src={capturedImagePath}
+              alt="Captured"
+              style={{ maxWidth: '100%', marginTop: '10px' }}
+            />
             <Button danger onClick={() => setCapturedImagePath(null)} style={{ marginTop: '16px' }}>
               Limpar Foto
             </Button>

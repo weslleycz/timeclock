@@ -1,175 +1,194 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom'; // Import useNavigate
-import { Modal, Form, Input, Button, Table, Space, message, Card, Alert } from 'antd'; // Import Ant Design components
+import { Alert, Button, Card, Form, Input, Modal, Space, Table, message } from 'antd' // Import Ant Design components
+import React, { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom' // Import useNavigate
 
 interface Employee {
-  id: number;
-  employeeId: string;
-  name: string;
+  id: number
+  employeeId: string
+  name: string
 }
 
 const Collaborators: React.FC = () => {
-  const [employees, setEmployees] = useState<Employee[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const navigate = useNavigate();
+  const [employees, setEmployees] = useState<Employee[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const navigate = useNavigate()
 
   // State for Create Modal
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [createForm] = Form.useForm();
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [createForm] = Form.useForm()
 
   // State for Edit Modal
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [editForm] = Form.useForm();
-  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [editForm] = Form.useForm()
+  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null)
 
   // State for Delete Modal
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
 
   const fetchEmployees = async () => {
     try {
-      setLoading(true);
-      const result = await window.api.db.getAllEmployees();
+      setLoading(true)
+      const result = await window.api.db.getAllEmployees()
       if (result.success && result.employees) {
-        setEmployees(result.employees);
+        setEmployees(result.employees)
       } else {
-        message.error(result.message || 'Falha ao buscar colaboradores');
-        setError(result.message || 'Failed to fetch employees');
+        message.error(result.message || 'Falha ao buscar colaboradores')
+        setError(result.message || 'Failed to fetch employees')
       }
     } catch (err: any) {
-      message.error(err.message === 'Database not initialized.' ? 'Banco de dados não configurado ou inicializado. Por favor, vá para Configuração do Banco de Dados.' : err.message);
-      setError(err.message === 'Database not initialized.' ? 'Database not yet configured or initialized. Please go to Database Setup.' : err.message);
+      message.error(
+        err.message === 'Database not initialized.'
+          ? 'Banco de dados não configurado ou inicializado. Por favor, vá para Configuração do Banco de Dados.'
+          : err.message
+      )
+      setError(
+        err.message === 'Database not initialized.'
+          ? 'Database not yet configured or initialized. Please go to Database Setup.'
+          : err.message
+      )
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   useEffect(() => {
-    fetchEmployees();
-  }, []);
+    fetchEmployees()
+  }, [])
 
   // Handlers for Create Modal
   const handleCreateClick = () => {
-    setShowCreateModal(true);
-  };
+    setShowCreateModal(true)
+  }
 
   const handleCloseCreateModal = () => {
-    setShowCreateModal(false);
-    createForm.resetFields();
-  };
+    setShowCreateModal(false)
+    createForm.resetFields()
+  }
 
   const handleRegisterEmployee = async (values: { name: string }) => {
-    setLoading(true);
+    setLoading(true)
     try {
-      const result = await window.api.db.addEmployee({ name: values.name });
+      const result = await window.api.db.addEmployee({ name: values.name })
       if (result.success) {
-        message.success(`Colaborador ${result.employee?.name} registrado com sucesso!`);
-        fetchEmployees();
-        handleCloseCreateModal();
+        message.success(`Colaborador ${result.employee?.name} registrado com sucesso!`)
+        fetchEmployees()
+        handleCloseCreateModal()
       } else {
-        message.error(result.message || 'Falha ao registrar colaborador');
+        message.error(result.message || 'Falha ao registrar colaborador')
       }
     } catch (err: any) {
-      message.error(err.message);
+      message.error(err.message)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   // Handlers for Edit Modal
   const handleEditClick = (employee: Employee) => {
-    setSelectedEmployee(employee);
-    editForm.setFieldsValue({ name: employee.name });
-    setShowEditModal(true);
-  };
+    setSelectedEmployee(employee)
+    editForm.setFieldsValue({ name: employee.name })
+    setShowEditModal(true)
+  }
 
   const handleCloseEditModal = () => {
-    setShowEditModal(false);
-    setSelectedEmployee(null);
-    editForm.resetFields();
-  };
+    setShowEditModal(false)
+    setSelectedEmployee(null)
+    editForm.resetFields()
+  }
 
   const handleUpdateEmployee = async (values: { name: string }) => {
-    if (!selectedEmployee) return;
-    setLoading(true);
+    if (!selectedEmployee) return
+    setLoading(true)
     try {
-      const result = await window.api.db.updateEmployee(selectedEmployee.id, values.name);
+      const result = await window.api.db.updateEmployee(selectedEmployee.id, values.name)
       if (result.success) {
-        message.success(`Colaborador ${result.employee?.name} atualizado com sucesso!`);
-        fetchEmployees();
-        handleCloseEditModal();
+        message.success(`Colaborador ${result.employee?.name} atualizado com sucesso!`)
+        fetchEmployees()
+        handleCloseEditModal()
       } else {
-        message.error(result.message || 'Falha ao atualizar colaborador');
+        message.error(result.message || 'Falha ao atualizar colaborador')
       }
     } catch (err: any) {
-      message.error(err.message);
+      message.error(err.message)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   // Handlers for Delete Modal
   const handleDeleteClick = (employee: Employee) => {
-    setSelectedEmployee(employee);
-    setShowDeleteModal(true);
-  };
+    setSelectedEmployee(employee)
+    setShowDeleteModal(true)
+  }
 
   const handleCloseDeleteModal = () => {
-    setShowDeleteModal(false);
-    setSelectedEmployee(null);
-  };
+    setShowDeleteModal(false)
+    setSelectedEmployee(null)
+  }
 
   const handleDeleteEmployee = async () => {
-    if (!selectedEmployee) return;
-    setLoading(true);
+    if (!selectedEmployee) return
+    setLoading(true)
     try {
-      const result = await window.api.db.deleteEmployee(selectedEmployee.id);
+      const result = await window.api.db.deleteEmployee(selectedEmployee.id)
       if (result.success) {
-        message.success('Colaborador excluído com sucesso!');
-        fetchEmployees();
-        handleCloseDeleteModal();
+        message.success('Colaborador excluído com sucesso!')
+        fetchEmployees()
+        handleCloseDeleteModal()
       } else {
-        message.error(result.message || 'Falha ao excluir colaborador');
+        message.error(result.message || 'Falha ao excluir colaborador')
       }
     } catch (err: any) {
-      message.error(err.message);
+      message.error(err.message)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   const columns = [
     {
       title: 'ID Interno',
       dataIndex: 'id',
-      key: 'id',
+      key: 'id'
     },
     {
       title: 'ID do Funcionário',
       dataIndex: 'employeeId',
-      key: 'employeeId',
+      key: 'employeeId'
     },
     {
       title: 'Nome',
       dataIndex: 'name',
-      key: 'name',
+      key: 'name'
     },
     {
       title: 'Ações',
       key: 'actions',
       render: (_: any, record: Employee) => (
         <Space size="middle">
-          <Button type="primary" onClick={() => handleEditClick(record)}>Editar</Button>
-          <Button type="default" danger onClick={() => handleDeleteClick(record)}>Excluir</Button>
-          <Button onClick={() => navigate(`/employee-report/${record.employeeId}`)}>Ver Relatório</Button> {/* New button */}
+          <Button type="primary" onClick={() => handleEditClick(record)}>
+            Editar
+          </Button>
+          <Button type="default" danger onClick={() => handleDeleteClick(record)}>
+            Excluir
+          </Button>
+          <Button onClick={() => navigate(`/reports/${record.employeeId}`)}>Ver Relatório</Button>
         </Space>
-      ),
-    },
-  ];
+      )
+    }
+  ]
 
   return (
     <Card title="Gerenciamento de Colaboradores" style={{ margin: '24px 16px', padding: 24 }}>
-      <Button type="primary" onClick={handleCreateClick} loading={loading} style={{ marginBottom: 16 }}>Adicionar Colaborador</Button>
+      <Button
+        type="primary"
+        onClick={handleCreateClick}
+        loading={loading}
+        style={{ marginBottom: 16 }}
+      >
+        Adicionar Colaborador
+      </Button>
 
       {error ? (
         <Alert
@@ -262,11 +281,17 @@ const Collaborators: React.FC = () => {
         cancelText="Cancelar"
         okButtonProps={{ danger: true, loading: loading }}
       >
-        <p>Tem certeza de que deseja excluir o colaborador <strong>{selectedEmployee?.name} ({selectedEmployee?.employeeId})</strong>?</p>
+        <p>
+          Tem certeza de que deseja excluir o colaborador{' '}
+          <strong>
+            {selectedEmployee?.name} ({selectedEmployee?.employeeId})
+          </strong>
+          ?
+        </p>
         <p style={{ color: 'red' }}>Esta ação não pode ser desfeita.</p>
       </Modal>
     </Card>
-  );
-};
+  )
+}
 
-export default Collaborators;
+export default Collaborators

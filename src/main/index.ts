@@ -1,30 +1,30 @@
 import { electronApp, is, optimizer } from '@electron-toolkit/utils'
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import * as fs from 'fs'
+import { jsPDF } from 'jspdf'
 import { join } from 'path'
 import 'reflect-metadata'
 import { Between } from 'typeorm'
-import { jsPDF } from 'jspdf'
-import * as fs from 'fs' // Import fs module
-import { v4 as uuidv4 } from 'uuid' // Import uuid library
+import { v4 as uuidv4 } from 'uuid'
 import icon from '../../resources/icon.png?asset'
-import { getDataSource, initializeDataSource } from './database' // Adicionado getDataSource
+import { getDataSource, initializeDataSource } from './database'
 import { DbConfigManager } from './dbConfig'
-import { Employee } from './entities/Employee' // Importar Employee
-import { Punch, PunchType } from './entities/Punch' // Importar Punch e PunchType
+import { Employee } from './entities/Employee'
+import { Punch, PunchType } from './entities/Punch'
+import { log } from 'console'
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-unused-vars
-const Store = require('electron-store') // Import electron-store
+const Store = require('electron-store')
 
 function createWindow(): void {
-  // Create the browser window.
   const mainWindow = new BrowserWindow({
-    width: 1200, // Increased width
-    height: 800, // Increased height
-    minWidth: 900, // Optional: set a minimum width
-    minHeight: 600, // Optional: set a minimum height
+    width: 1200,
+    height: 800,
+    minWidth: 900,
+    minHeight: 600,
     show: false,
     autoHideMenuBar: true,
-    resizable: true, // Make the window resizable
+    resizable: true,
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -41,8 +41,6 @@ function createWindow(): void {
     return { action: 'deny' }
   })
 
-  // HMR for renderer base on electron-vite cli.
-  // Load the remote URL for development or the local html file for production.
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
   } else {
@@ -54,7 +52,6 @@ function createWindow(): void {
 const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
   ipcMain.handle('save-image', async (_, imageData: string) => {
     try {
-      // Ensure imageData is a valid base64 string with the correct prefix
       if (!imageData || !imageData.startsWith('data:image/jpeg;base64,')) {
         console.error(
           'Invalid image data format received by save-image IPC.',
@@ -105,7 +102,7 @@ const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
 
       const newEmployee = new Employee()
       newEmployee.name = employeeData.name
-      newEmployee.employeeId = uuidv4() // Generate a unique employee ID
+      newEmployee.employeeId = uuidv4()
 
       const savedEmployee = await employeeRepository.save(newEmployee)
       return { success: true, employee: savedEmployee }
@@ -173,11 +170,10 @@ const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
           return { success: false, message: 'Funcionário não encontrado.' }
         }
 
-        // Garantir que não salvaremos uma foto inválida
         let photoBuffer: Buffer | null = null
 
         if (photoData && photoData.startsWith('data:image')) {
-          const base64Data = photoData.split(',')[1] // só o base64
+          const base64Data = photoData.split(',')[1]
           photoBuffer = Buffer.from(base64Data, 'base64')
         }
 
@@ -238,31 +234,44 @@ const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
 
   ipcMain.handle('export-punches-to-pdf', async (_, reportTitle: string, punches: Punch[]) => {
     try {
-      const doc = new (jsPDF as any)() // Explicitly cast to 'any'
-      doc.text(reportTitle, 10, 10)
+      const doc = new (jsPDF as any)({ unit: 'pt', format: 'a4' })
 
-      let yPos = 20
+      const margin = 40
+      let y = margin
+
+      doc.setFontSize(18)
+      doc.text(reportTitle, doc.internal.pageSize.width / 2, y, { align: 'center' })
+      y += 30
+
+      doc.setFontSize(12)
+      doc.setFont('helvetica', 'bold')
+      doc.text('Funcionário', margin, y)
+      doc.text('Tipo', 250, y)
+      doc.text('Data / Hora', 350, y)
+      y += 15
+
+      doc.setLineWidth(0.5)
+      doc.line(margin, y, doc.internal.pageSize.width - margin, y)
+      y += 10
+
+      doc.setFont('helvetica', 'normal')
+
       const pageHeight = doc.internal.pageSize.height
-      const margin = 10
 
       for (const punch of punches) {
-        if (yPos + 40 > pageHeight - margin) {
+        if (y + 30 > pageHeight - margin) {
           doc.addPage()
-          yPos = margin
+          y = margin
         }
 
-        doc.text(`Funcionário: ${punch.employee.name} (ID: ${punch.employee.employeeId})`, 10, yPos)
-        doc.text(`Tipo: ${punch.type === PunchType.IN ? 'Entrada' : 'Saída'}`, 10, yPos + 7)
-        doc.text(`Data/Hora: ${new Date(punch.timestamp).toLocaleString()}`, 10, yPos + 14)
+        const employeeName = punch.employee?.name || 'Não informado'
+        const punchType = punch.type
+        const timestamp = new Date(punch.timestamp).toLocaleString()
 
-        if (punch.photo) {
-          // Assuming punch.photo is already a base64 string from the renderer for PDF export
-          // If it's still a Buffer, it needs to be converted here as well
-          const imgData = punch.photo
-          doc.addImage(imgData, 'JPEG', 10, yPos + 21, 30, 30)
-          yPos += 35 // Adjust yPos for image height
-        }
-        yPos += 25 // General spacing for next punch
+        doc.text(`${employeeName}`, margin, y)
+        doc.text(punchType, 250, y)
+        doc.text(timestamp, 350, y)
+        y += 20
       }
 
       const pdfPath = dialog.showSaveDialogSync(BrowserWindow.getFocusedWindow()!, {
@@ -272,10 +281,11 @@ const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
       })
 
       if (pdfPath) {
-        fs.writeFileSync(pdfPath, doc.output('arraybuffer'))
-        shell.openPath(pdfPath) // Open the generated PDF
+        fs.writeFileSync(pdfPath, Buffer.from(doc.output('arraybuffer')))
+        shell.openPath(pdfPath)
         return { success: true, message: 'Relatório gerado com sucesso!' }
       }
+
       return { success: false, message: 'Geração de relatório cancelada.' }
     } catch (error: any) {
       console.error('Failed to export punches to PDF:', error)
@@ -291,17 +301,11 @@ const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
     return await dialog.showOpenDialog(mainWindow, options)
   })
 
-  // IPC test
   ipcMain.on('ping', () => console.log('pong'))
 }
 
-// This method will be called when Electron has finished
-// initialization and is ready to create browser windows.
-// Some APIs can only be used after this event occurs.
 app.whenReady().then(() => {
   const dbConfigManager = new DbConfigManager()
-
-  // IPC Handlers related to DB config, always available
   ipcMain.handle('db-check-configured', () => {
     return dbConfigManager.hasConfig()
   })
@@ -319,7 +323,7 @@ app.whenReady().then(() => {
     try {
       await initializeDataSource(config)
       dbConfigManager.saveConfig(config)
-      registerIpcHandlers(dbConfigManager) // Register other handlers after successful connection
+      registerIpcHandlers(dbConfigManager)
       return { success: true }
     } catch (error: any) {
       return { success: false, message: error.message }
@@ -330,7 +334,6 @@ app.whenReady().then(() => {
     try {
       const dataSource = getDataSource()
       if (!dataSource || !dataSource.isInitialized) {
-        // Return a graceful error message instead of throwing
         return { success: false, message: 'Database not initialized.' }
       }
       const employeeRepository = dataSource.getRepository(Employee)
@@ -342,7 +345,6 @@ app.whenReady().then(() => {
     }
   })
 
-  // Try to connect if config exists and register handlers
   const config = dbConfigManager.getConfig()
   if (config) {
     initializeDataSource(config)
@@ -357,12 +359,8 @@ app.whenReady().then(() => {
     event.returnValue = app.getPath(name)
   })
 
-  // Set app user model id for windows
   electronApp.setAppUserModelId('com.electron')
 
-  // Default open or close DevTools by F12 in development
-  // and ignore CommandOrControl + R in production.
-  // see https://github.com/alex8088/electron-toolkit/tree/master/packages/utils
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
   })
@@ -370,20 +368,12 @@ app.whenReady().then(() => {
   createWindow()
 
   app.on('activate', function () {
-    // On macOS it's common to re-create a window in the app when the
-    // dock icon is clicked and there are no other windows open.
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
 })
 
-// Quit when all windows are closed, except on macOS. There, it's common
-// for applications and their menu bar to stay active until the user quits
-// explicitly with Cmd + Q.
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit()
   }
 })
-
-// In this file you can include the rest of your app's specific main process
-// code. You can also put them in separate files and require them here.

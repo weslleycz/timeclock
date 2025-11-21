@@ -18,7 +18,6 @@ export const initializeDataSource = async (config: DataSourceOptions): Promise<D
     logging: false
   }
 
-
   appDataSource = new DataSource(finalConfig)
 
   await appDataSource.initialize()

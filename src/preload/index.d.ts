@@ -3,9 +3,11 @@ declare global {
     electron: ElectronAPI
     api: any
     electron: {
-      processImage: (imageData: string) => Promise<{ success: boolean; photoBuffer?: Buffer; message?: string }>
+      processImage: (
+        imageData: string
+      ) => Promise<{ success: boolean; photoBuffer?: Buffer; message?: string }>
       showOpenDialog: (
-        options: Electron.OpenDialogOptions,
+        options: Electron.OpenDialogOptions
       ) => Promise<Electron.OpenDialogReturnValue>
       getAppPath: (name: any) => string
     }

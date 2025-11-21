@@ -1,16 +1,17 @@
+import { Layout, theme } from 'antd'
+import { Route, HashRouter as Router, Routes } from 'react-router-dom'
 import './assets/main.css'
-import { HashRouter as Router, Routes, Route } from 'react-router-dom'
-import { Layout, Menu, theme } from 'antd'
-import { DatabaseSetup } from './components/DatabaseSetup'
 import Collaborators from './components/Collaborators' // Import the new Collaborators component
+import { DatabaseSetup } from './components/DatabaseSetup'
+import Navigation from './components/Navigation' // Import the new Navigation component
 import ReportGenerator from './components/ReportGenerator'
 import TimeClock from './components/TimeClock'
-import Navigation from './components/Navigation' // Import the new Navigation component
-import EmployeeReportView from './components/EmployeeReportView' // Import EmployeeReportView
 
 function App() {
   const { Header, Content, Sider } = Layout
-  const { token: { colorBgContainer, borderRadiusLG } } = theme.useToken()
+  const {
+    token: { colorBgContainer, borderRadiusLG }
+  } = theme.useToken()
 
   return (
     <Router>
@@ -27,15 +28,23 @@ function App() {
                 padding: 24,
                 minHeight: 360,
                 background: colorBgContainer,
-                borderRadius: borderRadiusLG,
+                borderRadius: borderRadiusLG
               }}
             >
               <Routes>
-                <Route path="/" element={<TimeClock onPunchRecorded={() => console.log("Punch Recorded!")} />} />
+                <Route
+                  path="/"
+                  element={<TimeClock onPunchRecorded={() => console.log('Punch Recorded!')} />}
+                />
                 <Route path="/collaborators" element={<Collaborators />} />
                 <Route path="/reports" element={<ReportGenerator />} />
-                <Route path="/database-setup" element={<DatabaseSetup onConfigured={() => console.log("Database Configured!")} />} />
-                <Route path="/employee-report/:employeeId" element={<EmployeeReportView />} /> {/* New route */}
+                <Route path="/reports/:employeeId" element={<ReportGenerator />} />
+                <Route
+                  path="/database-setup"
+                  element={
+                    <DatabaseSetup onConfigured={() => console.log('Database Configured!')} />
+                  }
+                />
               </Routes>
             </div>
           </Content>

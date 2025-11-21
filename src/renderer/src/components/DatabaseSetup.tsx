@@ -26,9 +26,7 @@ export function DatabaseSetup({ onConfigured }: { onConfigured: () => void }) {
   const handleFileSelect = async () => {
     const { canceled, filePaths } = await window.api.showOpenDialog({
       properties: ['openDirectory', 'createDirectory'],
-      filters: [
-        { name: 'SQLite Database Directory', extensions: ['*'] },
-      ]
+      filters: [{ name: 'SQLite Database Directory', extensions: ['*'] }]
     })
     if (!canceled && filePaths.length > 0) {
       setConfig({ ...config, sqlitePath: filePaths[0] + '/timeclock.sqlite' })
@@ -39,9 +37,10 @@ export function DatabaseSetup({ onConfigured }: { onConfigured: () => void }) {
     setLoading(true)
     setStatus(null)
     try {
-      const dbConfig = config.dbType === 'sqlite'
-        ? { type: 'sqlite', database: config.sqlitePath }
-        : { ...config, port: Number(config.port), type: 'mysql' }
+      const dbConfig =
+        config.dbType === 'sqlite'
+          ? { type: 'sqlite', database: config.sqlitePath }
+          : { ...config, port: Number(config.port), type: 'mysql' }
 
       const result = await window.api.db.testConnection(dbConfig)
       if (result.success) {
@@ -60,9 +59,10 @@ export function DatabaseSetup({ onConfigured }: { onConfigured: () => void }) {
     setLoading(true)
     setStatus(null)
     try {
-      const dbConfig = config.dbType === 'sqlite'
-        ? { type: 'sqlite', database: config.sqlitePath }
-        : { ...config, port: Number(config.port), type: 'mysql' }
+      const dbConfig =
+        config.dbType === 'sqlite'
+          ? { type: 'sqlite', database: config.sqlitePath }
+          : { ...config, port: Number(config.port), type: 'mysql' }
 
       const result = await window.api.db.saveAndConnect(dbConfig)
       if (result.success) {
@@ -78,7 +78,10 @@ export function DatabaseSetup({ onConfigured }: { onConfigured: () => void }) {
   }
 
   return (
-    <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
+    <div
+      className="d-flex justify-content-center align-items-center"
+      style={{ minHeight: '100vh' }}
+    >
       <Card title="Database Setup" style={{ maxWidth: '500px', width: '100%' }}>
         {status && (
           <Alert
@@ -90,11 +93,7 @@ export function DatabaseSetup({ onConfigured }: { onConfigured: () => void }) {
             style={{ marginBottom: '20px' }}
           />
         )}
-        <Form
-          layout="vertical"
-          onFinish={handleSave}
-          initialValues={config}
-        >
+        <Form layout="vertical" onFinish={handleSave} initialValues={config}>
           <Form.Item label="Database Type" name="dbType">
             <Select onChange={(value) => setConfig({ ...config, dbType: value })}>
               <Select.Option value="mysql">MySQL</Select.Option>
@@ -126,9 +125,7 @@ export function DatabaseSetup({ onConfigured }: { onConfigured: () => void }) {
             <Form.Item label="SQLite Database Path" name="sqlitePath">
               <Space>
                 <Input value={config.sqlitePath} readOnly />
-                <Button onClick={handleFileSelect}>
-                  Browse
-                </Button>
+                <Button onClick={handleFileSelect}>Browse</Button>
               </Space>
             </Form.Item>
           )}
