@@ -1,15 +1,15 @@
 import {
+  CameraOutlined,
+  CheckCircleOutlined,
+  ClockCircleOutlined,
+  DeleteOutlined,
   LoginOutlined,
   LogoutOutlined,
-  CameraOutlined,
-  DeleteOutlined,
-  ClockCircleOutlined,
-  UserOutlined,
-  CheckCircleOutlined
+  UserOutlined
 } from '@ant-design/icons'
-import { Alert, Button, Card, Space, Spin, Typography, Row, Col, Statistic, Badge } from 'antd'
-import React, { useState, useEffect } from 'react'
+import { Alert, Badge, Button, Card, Col, Row, Statistic, Typography } from 'antd'
 import dayjs from 'dayjs'
+import React, { useEffect, useState } from 'react'
 import EmployeeSelector from './EmployeeSelector'
 import WebcamCapture from './WebcamCapture'
 

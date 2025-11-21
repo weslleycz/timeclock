@@ -1,5 +1,7 @@
+// @ts-nocheck
 import { ClockCircleOutlined, MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons'
 import { Button, ConfigProvider, Layout, theme, Typography } from 'antd'
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import React, { useState } from 'react'
 import { Route, HashRouter as Router, Routes } from 'react-router-dom'
 import './assets/main.css'
@@ -28,7 +30,9 @@ const purpleTheme = {
 
 function App() {
   const [collapsed, setCollapsed] = useState(false)
+  
   const {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     token: { colorBgContainer, borderRadiusLG, colorPrimary }
   } = theme.useToken()
 

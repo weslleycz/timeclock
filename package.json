@@ -26,6 +26,7 @@
     "@electron-toolkit/utils": "^4.0.0",
     "@types/uuid": "^10.0.0",
     "antd": "^5.29.1",
+    "call-bind-apply-helpers": "^1.0.2",
     "dayjs": "^1.11.19",
     "electron-store": "^11.0.2",
     "jspdf": "^3.0.4",

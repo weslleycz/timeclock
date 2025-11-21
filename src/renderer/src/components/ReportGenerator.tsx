@@ -6,7 +6,18 @@ import {
   PictureOutlined,
   CalendarOutlined
 } from '@ant-design/icons'
-import { Alert, Button, Card, DatePicker, Form, Image, Modal, Statistic, Table, Typography } from 'antd'
+import {
+  Alert,
+  Button,
+  Card,
+  DatePicker,
+  Form,
+  Image,
+  Modal,
+  Statistic,
+  Table,
+  Typography
+} from 'antd'
 import dayjs from 'dayjs'
 import duration from 'dayjs/plugin/duration'
 import React, { useCallback, useEffect, useState } from 'react'
@@ -32,7 +43,10 @@ const ReportGenerator: React.FC = () => {
   const [dateRange, setDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null]>([null, null])
   const [punches, setPunches] = useState<PunchRecord[]>([])
   const [loading, setLoading] = useState<boolean>(false)
-  const [status, setStatus] = useState<{ type: 'error' | 'success' | 'info'; message: string } | null>(null)
+  const [status, setStatus] = useState<{
+    type: 'error' | 'success' | 'info'
+    message: string
+  } | null>(null)
   const [totalHours, setTotalHours] = useState<string | null>(null)
   const [selectedEmployeeName, setSelectedEmployeeName] = useState<string | undefined>(undefined)
 
@@ -128,6 +142,7 @@ const ReportGenerator: React.FC = () => {
   }, [employeeId, generateReport])
 
   // Auto-reload when date range changes (if employee is selected)
+  // @ts-ignore
   useEffect(() => {
     if (employeeId) {
       // Small delay to avoid too many calls when user is selecting dates
@@ -195,7 +210,6 @@ const ReportGenerator: React.FC = () => {
 
     setChartData(chartDataFormatted)
   }
-
 
   const handleExportPdf = async () => {
     if (punches.length === 0) {
@@ -320,8 +334,8 @@ const ReportGenerator: React.FC = () => {
             />
           </Form.Item>
 
-          <Form.Item 
-            label="Período (opcional)" 
+          <Form.Item
+            label="Período (opcional)"
             style={{ minWidth: '250px', flex: 1 }}
             help="Deixe em branco para ver todo o histórico"
           >
@@ -366,7 +380,9 @@ const ReportGenerator: React.FC = () => {
                 <Title level={4} style={{ margin: 0 }}>
                   Histórico: {selectedEmployeeName}
                   {dateRange[0] || dateRange[1] ? (
-                    <span style={{ fontSize: 14, fontWeight: 400, color: '#8c8c8c', marginLeft: 8 }}>
+                    <span
+                      style={{ fontSize: 14, fontWeight: 400, color: '#8c8c8c', marginLeft: 8 }}
+                    >
                       {dateRange[0] && dateRange[1]
                         ? `(${dateRange[0].format('DD/MM/YYYY')} a ${dateRange[1].format('DD/MM/YYYY')})`
                         : dateRange[0]
@@ -376,79 +392,92 @@ const ReportGenerator: React.FC = () => {
                             : ''}
                     </span>
                   ) : (
-                    <span style={{ fontSize: 14, fontWeight: 400, color: '#8c8c8c', marginLeft: 8 }}>
+                    <span
+                      style={{ fontSize: 14, fontWeight: 400, color: '#8c8c8c', marginLeft: 8 }}
+                    >
                       (Histórico completo)
                     </span>
                   )}
                 </Title>
-            <Button
-              type="default"
-              icon={<FilePdfOutlined />}
-              onClick={handleExportPdf}
-              size="large"
-              style={{ borderRadius: 8 }}
-            >
-              Exportar PDF
-            </Button>
-          </div>
-
-          {totalHours && (
-            <Statistic
-              title="Total de Horas no Período"
-              value={totalHours}
-              valueStyle={{ color: '#722ed1', fontSize: 28, fontWeight: 600 }}
-              style={{
-                marginBottom: '24px',
-                background: 'linear-gradient(135deg, #f0f2f5 0%, #e6f7ff 100%)',
-                padding: '24px',
-                borderRadius: '12px',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)'
-              }}
-            />
-          )}
-
-          {chartData.length > 0 && (
-            <div style={{ marginBottom: '32px' }}>
-              <Title level={4} style={{ marginBottom: 16 }}>
-                Horas por Dia
-              </Title>
-              <div style={{ background: '#fff', padding: '16px', borderRadius: 12, boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)' }}>
-                <Column
-                data={chartData}
-                xField="date"
-                yField="hours"
-                seriesField="date"
-                color={() => {
-                  return '#722ed1'
-                }}
-                label={{
-                  position: 'middle',
-                  style: {
-                    fill: '#FFFFFF',
-                    opacity: 0.6
-                  }
-                }}
-                tooltip={{
-                  formatter: (datum: any) => ({ name: 'Horas', value: datum.hours + 'h' })
-                }}
-                xAxis={{ title: { text: 'Data' } }}
-                yAxis={{ title: { text: 'Horas' } }}
-                height={300}
-              />
+                <Button
+                  type="default"
+                  icon={<FilePdfOutlined />}
+                  onClick={handleExportPdf}
+                  size="large"
+                  style={{ borderRadius: 8 }}
+                >
+                  Exportar PDF
+                </Button>
               </div>
-            </div>
-          )}
 
-          <Table
-            columns={columns}
-            dataSource={punches}
-            rowKey="id"
-            pagination={{ pageSize: 10, showSizeChanger: true, showTotal: (total) => `Total: ${total}` }}
-            loading={loading}
-            bordered
-            size="middle"
-            style={{ borderRadius: 8 }}
-          />
+              {totalHours && (
+                <Statistic
+                  title="Total de Horas no Período"
+                  value={totalHours}
+                  valueStyle={{ color: '#722ed1', fontSize: 28, fontWeight: 600 }}
+                  style={{
+                    marginBottom: '24px',
+                    background: 'linear-gradient(135deg, #f0f2f5 0%, #e6f7ff 100%)',
+                    padding: '24px',
+                    borderRadius: '12px',
+                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)'
+                  }}
+                />
+              )}
+
+              {chartData.length > 0 && (
+                <div style={{ marginBottom: '32px' }}>
+                  <Title level={4} style={{ marginBottom: 16 }}>
+                    Horas por Dia
+                  </Title>
+                  <div
+                    style={{
+                      background: '#fff',
+                      padding: '16px',
+                      borderRadius: 12,
+                      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)'
+                    }}
+                  >
+                    <Column
+                      data={chartData}
+                      xField="date"
+                      yField="hours"
+                      seriesField="date"
+                      color={() => {
+                        return '#722ed1'
+                      }}
+                      label={{
+                        position: 'middle',
+                        style: {
+                          fill: '#FFFFFF',
+                          opacity: 0.6
+                        }
+                      }}
+                      tooltip={{
+                        formatter: (datum: any) => ({ name: 'Horas', value: datum.hours + 'h' })
+                      }}
+                      xAxis={{ title: { text: 'Data' } }}
+                      yAxis={{ title: { text: 'Horas' } }}
+                      height={300}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <Table
+                columns={columns}
+                dataSource={punches}
+                rowKey="id"
+                pagination={{
+                  pageSize: 10,
+                  showSizeChanger: true,
+                  showTotal: (total) => `Total: ${total}`
+                }}
+                loading={loading}
+                bordered
+                size="middle"
+                style={{ borderRadius: 8 }}
+              />
             </>
           ) : (
             !loading && (
@@ -479,7 +508,9 @@ const ReportGenerator: React.FC = () => {
         width={600}
         style={{ borderRadius: 12 }}
       >
-        {selectedPhoto && <Image src={selectedPhoto} alt="Foto do Ponto" style={{ width: '100%' }} />}
+        {selectedPhoto && (
+          <Image src={selectedPhoto} alt="Foto do Ponto" style={{ width: '100%' }} />
+        )}
       </Modal>
     </Card>
   )

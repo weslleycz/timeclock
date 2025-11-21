@@ -1,12 +1,12 @@
 import {
-  DatabaseOutlined,
   CheckCircleOutlined,
-  SaveOutlined,
-  FolderOpenOutlined,
   CloudServerOutlined,
-  InfoCircleOutlined
+  DatabaseOutlined,
+  FolderOpenOutlined,
+  InfoCircleOutlined,
+  SaveOutlined
 } from '@ant-design/icons'
-import { Alert, Button, Card, Form, Input, Select, Space, Typography, Row, Col, Divider, Badge } from 'antd'
+import { Alert, Button, Card, Col, Divider, Form, Input, Row, Select, Space, Typography } from 'antd'
 import { useEffect, useState } from 'react'
 
 const { Title, Text } = Typography

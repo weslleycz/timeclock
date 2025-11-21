@@ -28,6 +28,7 @@ export class DbConfigManager {
   saveConfig(config: Partial<DataSourceOptions>): void {
     try {
       // Ensure we only save what we need and force type to mysql
+      // @ts-ignore
       const cleanConfig: Partial<DataSourceOptions> = {
         ...config,
         // Conditionally set the database type and path

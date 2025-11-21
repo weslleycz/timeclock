@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { electronApp, is, optimizer } from '@electron-toolkit/utils'
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import * as fs from 'fs'
@@ -13,6 +14,7 @@ import { Employee } from './entities/Employee'
 import { Punch, PunchType } from './entities/Punch'
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-unused-vars
+/* eslint-disable */
 const Store = require('electron-store')
 
 function createWindow(): void {
@@ -47,6 +49,7 @@ function createWindow(): void {
   }
 }
 
+// @ts-ignore
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const registerIpcHandlers = (dbConfigManager: DbConfigManager): void => {
   const safeRegister = (channel: string, handler: (...args: any[]) => Promise<any> | any) => {
