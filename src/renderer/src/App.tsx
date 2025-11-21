@@ -6,6 +6,7 @@ import Collaborators from './components/Collaborators' // Import the new Collabo
 import ReportGenerator from './components/ReportGenerator'
 import TimeClock from './components/TimeClock'
 import Navigation from './components/Navigation' // Import the new Navigation component
+import EmployeeReportView from './components/EmployeeReportView' // Import EmployeeReportView
 
 function App() {
   const { Header, Content, Sider } = Layout
@@ -34,6 +35,7 @@ function App() {
                 <Route path="/collaborators" element={<Collaborators />} />
                 <Route path="/reports" element={<ReportGenerator />} />
                 <Route path="/database-setup" element={<DatabaseSetup onConfigured={() => console.log("Database Configured!")} />} />
+                <Route path="/employee-report/:employeeId" element={<EmployeeReportView />} /> {/* New route */}
               </Routes>
             </div>
           </Content>

@@ -1,24 +1,19 @@
 import React, { useState } from 'react'
+import { Form, Input, Button, Alert, Card } from 'antd'
 
 const EmployeeRegistration: React.FC = () => {
   const [loading, setLoading] = useState(false)
   const [status, setStatus] = useState<{ type: 'error' | 'success'; message: string } | null>(null)
-  const [employeeName, setEmployeeName] = useState('') // Local state for employee name
+  const [form] = Form.useForm() // Use Ant Design Form hook
 
-  const handleRegister = async (event: React.FormEvent) => {
-    event.preventDefault() // Prevent default form submission
-    if (!employeeName) {
-      setStatus({ type: 'error', message: 'Por favor, insira o nome do funcionário!' })
-      return
-    }
-
+  const handleRegister = async (values: { name: string }) => {
     setLoading(true)
     setStatus(null)
     try {
-      const result = await window.api.db.addEmployee({ name: employeeName }) // Pass only name
+      const result = await window.api.db.addEmployee({ name: values.name })
       if (result.success) {
         setStatus({ type: 'success', message: `Employee ${result.employee?.name} registered successfully!` })
-        setEmployeeName('') // Clear the input field
+        form.resetFields() // Clear the input field using Ant Design form method
       } else {
         setStatus({ type: 'error', message: result.message || 'Failed to register employee' })
       }
@@ -30,33 +25,37 @@ const EmployeeRegistration: React.FC = () => {
   }
 
   return (
-    <div className="card container mt-3 mb-3">
-      <h2 className="text-center mb-3">Cadastro de Funcionários</h2>
-      <form onSubmit={handleRegister}>
-        <div className="mb-3">
-          <label htmlFor="name" className="form-label">Nome do Funcionário</label>
-          <input
-            type="text"
-            id="name"
-            className="form-control"
-            placeholder="Nome Completo"
-            value={employeeName}
-            onChange={(e) => setEmployeeName(e.target.value)}
-            required
-          />
-        </div>
+    <Card title="Cadastro de Funcionários" style={{ margin: '24px 16px', padding: 24 }}>
+      <Form
+        form={form}
+        onFinish={handleRegister}
+        layout="vertical"
+        name="employee-registration-form"
+      >
+        <Form.Item
+          name="name"
+          label="Nome do Funcionário"
+          rules={[{ required: true, message: 'Por favor, insira o nome do funcionário!' }]}
+        >
+          <Input placeholder="Nome Completo" />
+        </Form.Item>
 
         {status && (
-          <div className={`alert ${status.type === 'success' ? 'alert-success' : 'alert-error'} mb-3`}>
-            {status.message}
-          </div>
+          <Alert
+            message={status.message}
+            type={status.type}
+            showIcon
+            style={{ marginBottom: '16px' }}
+          />
         )}
 
-        <button type="submit" disabled={loading}>
-          Registrar Funcionário
-        </button>
-      </form>
-    </div>
+        <Form.Item>
+          <Button type="primary" htmlType="submit" loading={loading}>
+            Registrar Funcionário
+          </Button>
+        </Form.Item>
+      </Form>
+    </Card>
   );
 };
 

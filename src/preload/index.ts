@@ -1,5 +1,7 @@
 import { electronAPI } from '@electron-toolkit/preload'
 import { contextBridge, ipcRenderer } from 'electron'
+import { DataSourceOptions } from 'typeorm'
+import { Punch } from '../main/entities/Punch'
 
 // Custom APIs for renderer
 const api = {
@@ -16,8 +18,8 @@ const api = {
   },
   saveImage: (imageData: string) => ipcRenderer.invoke('save-image', imageData),
   findEmployeeByEmployeeId: (employeeId: string) => ipcRenderer.invoke('find-employee-by-id', employeeId),
-  savePunch: (employeeId: string, type: 'IN' | 'OUT', photoBuffer: Buffer) =>
-    ipcRenderer.invoke('save-punch', employeeId, type, photoBuffer),
+  savePunch: (employeeId: string, type: 'IN' | 'OUT', photoData: string) =>
+    ipcRenderer.invoke('save-punch', employeeId, type, photoData),
   getEmployeePunchesByDateRange: (employeeId: string, startDate: string, endDate: string) =>
     ipcRenderer.invoke('get-employee-punches-by-date-range', employeeId, startDate, endDate),
   exportPunchesToPdf: (reportTitle: string, punches: Punch[]) =>

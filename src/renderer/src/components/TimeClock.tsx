@@ -1,6 +1,7 @@
+import { Alert, Button, Card, Space, Spin } from 'antd'
 import React, { useState } from 'react'
-import WebcamCapture from './WebcamCapture'
 import EmployeeSelector from './EmployeeSelector'
+import WebcamCapture from './WebcamCapture'
 
 interface TimeClockProps {
   onPunchRecorded: () => void
@@ -15,38 +16,40 @@ const TimeClock: React.FC<TimeClockProps> = ({ onPunchRecorded }) => {
 
   const displayMessage = (type: 'success' | 'error', content: string) => {
     setStatus({ type, message: content })
-    setTimeout(() => setStatus(null), 5000) // Clear message after 5 seconds
+    setTimeout(() => setStatus(null), 5000)
   }
 
   const handleCapture = async (imageData: string) => {
     setIsCapturing(false)
-    console.log('Captured image data (first 50 chars):', imageData.substring(0, 50) + '...')
-    const saveImageResult = await window.api.saveImage(imageData)
+    console.log('Captured image data (TimeClock - first 50 chars):', imageData.substring(0, 50) + '...')
+    console.log('Captured image data (TimeClock - length):', imageData.length)
 
-    if (saveImageResult.success && saveImageResult.photoBuffer) {
-      console.log('Image processed successfully.')
-      setCapturedImagePath('data:image/jpeg;base64,' + saveImageResult.photoBuffer.toString('base64')) // Display image from buffer
+    if (!imageData || !imageData.startsWith('data:image/jpeg;base64,')) {
+      displayMessage('error', 'Erro: Dados da imagem inválidos. Formato esperado: base64 JPEG.')
+      console.error('Invalid image data format in TimeClock.', imageData ? imageData.substring(0, 100) + '...' : 'No data')
+      return
+    }
 
-      if (employeeId && currentPunchType && saveImageResult.photoBuffer) {
-        const employeeResult = await window.api.findEmployeeByEmployeeId(employeeId)
-        const employeeName = employeeResult.success && employeeResult.employee ? employeeResult.employee.name : employeeId
+    // Display image immediately from base64 string
+    setCapturedImagePath(imageData)
 
-        const savePunchResult = await window.api.savePunch(employeeId, currentPunchType, saveImageResult.photoBuffer)
-        if (savePunchResult.success) {
-          displayMessage('success', `${currentPunchType === 'IN' ? 'Entrada' : 'Saída'} registrada com sucesso para o funcionário ${employeeName}!`)
-          onPunchRecorded()
-          setEmployeeId(undefined)
-          setCapturedImagePath(null)
-        } else {
-          displayMessage('error', `Falha ao registrar ponto: ${savePunchResult.message}`)
-          console.error('Failed to save punch:', savePunchResult.message)
-        }
+    if (employeeId && currentPunchType) {
+      const employeeResult = await window.api.findEmployeeByEmployeeId(employeeId)
+      const employeeName = employeeResult.success && employeeResult.employee ? employeeResult.employee.name : employeeId
+
+      // Pass base64 string directly to savePunch
+      const savePunchResult = await window.api.savePunch(employeeId, currentPunchType, imageData)
+      if (savePunchResult.success) {
+        displayMessage('success', `${currentPunchType === 'IN' ? 'Entrada' : 'Saída'} registrada com sucesso para o funcionário ${employeeName}!`)
+        onPunchRecorded()
+        setEmployeeId(undefined)
+        setCapturedImagePath(null)
       } else {
-        displayMessage('error', 'Dados insuficientes para registrar o ponto.')
+        displayMessage('error', `Falha ao registrar ponto: ${savePunchResult.message}`)
+        console.error('Failed to save punch:', savePunchResult.message)
       }
     } else {
-      displayMessage('error', `Falha ao salvar imagem: ${saveImageResult.message}`)
-      console.error('Failed to save image:', saveImageResult.message)
+      displayMessage('error', 'Dados insuficientes para registrar o ponto.')
     }
   }
 
@@ -69,53 +72,57 @@ const TimeClock: React.FC<TimeClockProps> = ({ onPunchRecorded }) => {
   }
 
   return (
-    <div className="card container mt-3 mb-3">
-      <h2 className="text-center mb-3">Registro de Ponto</h2>
-      <div className="d-flex flex-column gap-3">
+    <Card title="Registro de Ponto" style={{ margin: '24px 16px', padding: 24 }}>
+      <Space direction="vertical" style={{ width: '100%' }}>
         <EmployeeSelector
           onSelectEmployee={(value) => setEmployeeId(value)}
           selectedEmployeeId={employeeId}
         />
 
         {status && (
-          <div className={`alert ${status.type === 'success' ? 'alert-success' : 'alert-error'}`}>
-            {status.message}
-          </div>
+          <Alert
+            message={status.message}
+            type={status.type}
+            showIcon
+            closable
+            onClose={() => setStatus(null)}
+          />
         )}
 
-        <button
-          className="btn btn-primary"
+        <Button
+          type="primary"
           onClick={() => handlePunch('IN')}
-          disabled={isCapturing}
+          disabled={isCapturing || !employeeId}
+          block
         >
           Entrada
-        </button>
-        <button
-          className="btn btn-secondary"
+        </Button>
+        <Button
           onClick={() => handlePunch('OUT')}
-          disabled={isCapturing}
+          disabled={isCapturing || !employeeId}
+          block
         >
           Saída
-        </button>
+        </Button>
 
         {isCapturing && (
-          <div className="text-center mt-3">
-            <p>Capturando foto...</p>
+          <div style={{ textAlign: 'center', marginTop: '16px' }}>
+            <Spin tip="Capturando foto..." size="large" />
             <WebcamCapture onCapture={handleCapture} />
           </div>
         )}
 
         {capturedImagePath && !isCapturing && (
-          <div className="text-center mt-3">
+          <div style={{ textAlign: 'center', marginTop: '16px' }}>
             <p>Última foto capturada:</p>
             <img src={capturedImagePath} alt="Captured" style={{ maxWidth: '100%', marginTop: '10px' }} />
-            <button className="btn btn-danger mt-3" onClick={() => setCapturedImagePath(null)}>
+            <Button danger onClick={() => setCapturedImagePath(null)} style={{ marginTop: '16px' }}>
               Limpar Foto
-            </button>
+            </Button>
           </div>
         )}
-      </div>
-    </div>
+      </Space>
+    </Card>
   )
 }
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { Select, Spin, Alert, Card } from 'antd'
 
 interface Employee {
   employeeId: string;
@@ -34,31 +35,31 @@ const EmployeeSelector: React.FC<EmployeeSelectorProps> = ({ onSelectEmployee, s
     fetchEmployees();
   }, []);
 
-  if (loading) {
-    return <div className="text-center">Loading employees...</div>;
-  }
-
-  if (error) {
-    return <div className="alert alert-error">Error: {error}</div>;
-  }
-
   return (
-    <div className="card mb-3">
-      <label htmlFor="employee-select" className="form-label mb-1">Selecione um funcionário</label>
-      <select
-        id="employee-select"
-        className="form-control"
-        onChange={(e) => onSelectEmployee(e.target.value)}
-        value={selectedEmployeeId || ''}
-      >
-        <option value="" disabled>Selecione um funcionário</option>
-        {employees.map(employee => (
-          <option key={employee.employeeId} value={employee.employeeId}>
-            {employee.name} ({employee.employeeId})
-          </option>
-        ))}
-      </select>
-    </div>
+    <Card style={{ marginBottom: 16 }}>
+      {loading ? (
+        <div style={{ textAlign: 'center' }}><Spin tip="Loading employees..." /></div>
+      ) : error ? (
+        <Alert message="Error" description={error} type="error" showIcon />
+      ) : (
+        <>
+          <label htmlFor="employee-select" style={{ display: 'block', marginBottom: '8px' }}>Selecione um funcionário</label>
+          <Select
+            id="employee-select"
+            value={selectedEmployeeId || undefined}
+            onChange={onSelectEmployee}
+            placeholder="Selecione um funcionário"
+            style={{ width: '100%' }}
+          >
+            {employees.map(employee => (
+              <Select.Option key={employee.employeeId} value={employee.employeeId}>
+                {employee.name}
+              </Select.Option>
+            ))}
+          </Select>
+        </>
+      )}
+    </Card>
   );
 };
 

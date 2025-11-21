@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Form, Input, Button, Table, Space, message } from 'antd'; // Import Ant Design components
+import { useNavigate } from 'react-router-dom'; // Import useNavigate
+import { Modal, Form, Input, Button, Table, Space, message, Card, Alert } from 'antd'; // Import Ant Design components
 
 interface Employee {
   id: number;
@@ -11,6 +12,7 @@ const Collaborators: React.FC = () => {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   // State for Create Modal
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -159,18 +161,24 @@ const Collaborators: React.FC = () => {
         <Space size="middle">
           <Button type="primary" onClick={() => handleEditClick(record)}>Editar</Button>
           <Button type="default" danger onClick={() => handleDeleteClick(record)}>Excluir</Button>
+          <Button onClick={() => navigate(`/employee-report/${record.employeeId}`)}>Ver Relatório</Button> {/* New button */}
         </Space>
       ),
     },
   ];
 
   return (
-    <div className="card container mt-3 mb-3">
-      <h2 className="text-center mb-3">Gerenciamento de Colaboradores</h2>
-      <Button type="primary" onClick={handleCreateClick} loading={loading}>Adicionar Colaborador</Button>
+    <Card title="Gerenciamento de Colaboradores" style={{ margin: '24px 16px', padding: 24 }}>
+      <Button type="primary" onClick={handleCreateClick} loading={loading} style={{ marginBottom: 16 }}>Adicionar Colaborador</Button>
 
       {error ? (
-        <div className="alert alert-error mt-3">Erro: {error}</div>
+        <Alert
+          message="Erro"
+          description={error}
+          type="error"
+          showIcon
+          style={{ marginBottom: 16 }}
+        />
       ) : (
         <Table
           columns={columns}
@@ -178,7 +186,6 @@ const Collaborators: React.FC = () => {
           rowKey="id"
           loading={loading}
           pagination={{ pageSize: 10 }}
-          className="mt-3"
         />
       )}
 
@@ -246,7 +253,6 @@ const Collaborators: React.FC = () => {
         </Form>
       </Modal>
 
-      {/* Delete Employee Confirmation Modal */}
       <Modal
         title="Confirmar Exclusão"
         open={showDeleteModal}
@@ -257,9 +263,9 @@ const Collaborators: React.FC = () => {
         okButtonProps={{ danger: true, loading: loading }}
       >
         <p>Tem certeza de que deseja excluir o colaborador <strong>{selectedEmployee?.name} ({selectedEmployee?.employeeId})</strong>?</p>
-        <p className="text-danger">Esta ação não pode ser desfeita.</p>
+        <p style={{ color: 'red' }}>Esta ação não pode ser desfeita.</p>
       </Modal>
-    </div>
+    </Card>
   );
 };
 

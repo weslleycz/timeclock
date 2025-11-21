@@ -17,7 +17,7 @@ export const initializeDataSource = async (config: DataSourceOptions): Promise<D
     synchronize: true,
     logging: false
   }
-  console.log('Initializing DataSource with config:', JSON.stringify(finalConfig, null, 2))
+
 
   appDataSource = new DataSource(finalConfig)
 

@@ -3,7 +3,7 @@ import { Employee } from './Employee'
 
 export enum PunchType {
   IN = 'IN',
-  OUT = 'OUT',
+  OUT = 'OUT'
 }
 
 @Entity()
@@ -16,7 +16,7 @@ export class Punch {
 
   @Column({
     type: 'varchar', // Alterado de 'enum' para 'varchar'
-    length: 20, // Adicionado um tamanho para a string
+    length: 20 // Adicionado um tamanho para a string
   })
   type: PunchType
 
@@ -24,5 +24,5 @@ export class Punch {
   timestamp: Date
 
   @Column({ type: 'longblob', nullable: true })
-  photo: Buffer // Captured photo data
+  photo: Buffer | null
 }
