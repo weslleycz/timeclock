@@ -14,7 +14,7 @@ files:
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
 asar: true
 asarUnpack:
-  - resources/**
+  - "node_modules/**"
 win:
   executableName: timeclock
 nsis:
